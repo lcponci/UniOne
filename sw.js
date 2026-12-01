@@ -2,7 +2,7 @@
 // I dati veri non passano di qui: arrivano da GitHub e restano nella memoria del browser.
 // Quando si cambia l'app, aumentare VERSIONE (lo controlla strumenti/controlla.mjs).
 
-const VERSIONE = 'unione-0.1.0';
+const VERSIONE = 'unione-0.1.1';
 const FILE_APP = [
   'css/app.css',
   'esempio/analisi/2025-11-17-geo-p1.md',

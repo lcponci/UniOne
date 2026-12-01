@@ -28,7 +28,7 @@ export function vista(main) {
       <div class="azioni"><button class="btn secondario" type="button" id="azzera-prova">Ripristina i dati di prova originali</button>
         <span class="piccolo grigio">${dati.codaAttuale().length} modifiche fatte durante le prove.</span></div>
       <h3>Passa ai tuoi dati veri</h3>
-      <p class="piccolo">I dati veri stanno nel tuo repository GitHub <b>privato</b> (es. <code>lcponci/unione-dati</code>). Serve un token «fine-grained» con il solo permesso <b>Contents: Read and write</b> su quel repository: resta su questo dispositivo.</p>
+      <p class="piccolo">I dati veri stanno nel tuo repository GitHub <b>privato</b> (es. <code>lcponci/UniOne-dati</code>). Serve un token «fine-grained» con il solo permesso <b>Contents: Read and write</b> su quel repository: resta su questo dispositivo.</p>
       ${moduloCollega()}`
     : `
       <div class="riquadro ok"><p><b>Dati veri</b> dal repository <code>${esc(sincro.repository() || '—')}</code>.</p></div>
@@ -125,7 +125,7 @@ export function vista(main) {
 
 function moduloCollega() {
   return `<form class="campi" id="f-collega">
-    <label class="campo">Repository dei dati<input type="text" name="repo" placeholder="lcponci/unione-dati" required autocomplete="off" spellcheck="false"></label>
+    <label class="campo">Repository dei dati<input type="text" name="repo" placeholder="lcponci/UniOne-dati" required autocomplete="off" spellcheck="false"></label>
     <label class="campo">Token<input type="password" name="token" required autocomplete="off"></label>
     <div class="azioni"><button class="btn">Collega</button>${sincro.configurata() ? '<button class="btn secondario" type="button" id="torna-reale">Torna ai dati veri</button>' : ''}</div>
     <p class="piccolo" id="msg-collega" role="status"></p>

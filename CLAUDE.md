@@ -1,6 +1,6 @@
 # UniOne – app (repository pubblico `UniOne`, sito lcponci.github.io/UniOne/)
 
-Dashboard universitaria personale. **Qui c'è solo il codice**: i dati veri stanno nel repository privato `unione-dati` (cartella `../dati`). Nessun dato personale va mai in questo repository.
+Dashboard universitaria personale. **Qui c'è solo il codice**: i dati veri stanno nel repository privato `UniOne-dati` (cartella `../dati`). Nessun dato personale va mai in questo repository.
 
 ## Regole
 - Rispondi in italiano, spiegando in modo semplice (l'utente è alle prime armi).
