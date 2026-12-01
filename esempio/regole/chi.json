@@ -1,0 +1,95 @@
+{
+  "insegnamento": "chi",
+  "titolo": "Chimica: test e compito (INVENTATE)",
+  "fonte": "Dati inventati (prova)",
+  "inserito_il": "2026-12-01",
+  "prove": [
+    {
+      "id": "test",
+      "nome": "Test al computer",
+      "durata": "40 minuti",
+      "massimo": 30,
+      "soglia": 18,
+      "base": 0,
+      "tipi_domanda": [
+        {
+          "id": "T",
+          "nome": "Domanda (5 opzioni)",
+          "opzioni": 5,
+          "giusta": 1,
+          "sbagliata": -0.3,
+          "vuota": 0
+        }
+      ],
+      "domande": [
+        {
+          "tipo": "T",
+          "quante": 30
+        }
+      ],
+      "note": "Serve almeno 18 per fare il compito."
+    }
+  ],
+  "rifiuto": {
+    "consentito": true,
+    "note": "Se rifiuti, rifai test e compito."
+  },
+  "calcolatori": [
+    {
+      "id": "finale",
+      "titolo": "Voto finale con il bonus del test",
+      "input": [
+        {
+          "var": "t",
+          "etichetta": "Punti al test (0–30)",
+          "min": 0,
+          "max": 30,
+          "passo": 0.1,
+          "predefinito": 22
+        },
+        {
+          "var": "c",
+          "etichetta": "Voto del compito (0–30)",
+          "min": 0,
+          "max": 30,
+          "passo": 0.5,
+          "predefinito": 20
+        }
+      ],
+      "passi": [
+        {
+          "var": "bonus",
+          "espressione": "t > 25 ? 4 : t > 21 ? 3 : 2",
+          "etichetta": "Bonus del test (18–21 → 2, fino a 25 → 3, oltre → 4)"
+        },
+        {
+          "var": "f",
+          "espressione": "c + bonus",
+          "etichetta": "Voto finale = compito + bonus"
+        }
+      ],
+      "esiti": [
+        {
+          "se": "t < 18",
+          "tipo": "ko",
+          "testo": "Test sotto 18: non accedi al compito."
+        },
+        {
+          "se": "c < 18",
+          "tipo": "ko",
+          "testo": "Compito sotto 18: il bonus non conta, esame non superato."
+        },
+        {
+          "se": "f > 30",
+          "tipo": "ok",
+          "testo": "Totale {f}: oltre 30, la lode la decide la docente."
+        },
+        {
+          "se": "f >= 18",
+          "tipo": "ok",
+          "testo": "Voto finale {f}."
+        }
+      ]
+    }
+  ]
+}

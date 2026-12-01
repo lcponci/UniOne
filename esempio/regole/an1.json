@@ -1,0 +1,85 @@
+{
+  "insegnamento": "an1",
+  "titolo": "Analisi I: scritto e orale (INVENTATE)",
+  "fonte": "Dati inventati (prova)",
+  "inserito_il": "2026-12-01",
+  "prove": [
+    {
+      "id": "parte1",
+      "nome": "1ª parte dello scritto: crocette",
+      "durata": "45 minuti",
+      "massimo": 10,
+      "soglia": 6,
+      "base": 0,
+      "tipi_domanda": [
+        {
+          "id": "U",
+          "nome": "Domanda (4 opzioni)",
+          "opzioni": 4,
+          "giusta": 1,
+          "sbagliata": -0.25,
+          "vuota": 0
+        }
+      ],
+      "domande": [
+        {
+          "tipo": "U",
+          "quante": 10
+        }
+      ],
+      "note": "Sotto 6 la 2ª parte non viene corretta."
+    }
+  ],
+  "rifiuto": {
+    "consentito": true,
+    "note": "Dopo 3 scritti insufficienti l'orale diventa obbligatorio."
+  },
+  "calcolatori": [
+    {
+      "id": "parte1",
+      "titolo": "Calcola la 1ª parte",
+      "input": [
+        {
+          "var": "g",
+          "etichetta": "Risposte giuste",
+          "min": 0,
+          "max": 10,
+          "passo": 1,
+          "predefinito": 8
+        },
+        {
+          "var": "s",
+          "etichetta": "Risposte sbagliate",
+          "min": 0,
+          "max": 10,
+          "passo": 1,
+          "predefinito": 2
+        }
+      ],
+      "passi": [
+        {
+          "var": "p",
+          "espressione": "g - 0.25 * s",
+          "etichetta": "Punteggio = giuste − 0,25 × sbagliate"
+        }
+      ],
+      "esiti": [
+        {
+          "se": "g + s > 10",
+          "tipo": "ko",
+          "testo": "Le domande sono 10: controlla i numeri."
+        },
+        {
+          "se": "p >= 6",
+          "tipo": "ok",
+          "testo": "Punteggio {p}: la 2ª parte viene corretta."
+        },
+        {
+          "se": "p < 6",
+          "tipo": "ko",
+          "testo": "Punteggio {p}: sotto 6, la 2ª parte non viene corretta."
+        }
+      ]
+    }
+  ]
+}

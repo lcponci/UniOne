@@ -1,0 +1,40 @@
+{
+  "insegnamento": "an2",
+  "titolo": "Analisi II (INVENTATE)",
+  "fonte": "Dati inventati (prova)",
+  "inserito_il": "2026-12-01",
+  "prove": [
+    {
+      "id": "parziale",
+      "nome": "Parziale: 6 domande a crocette + 2 esercizi",
+      "durata": "3 ore",
+      "massimo": 30,
+      "soglia": 18,
+      "base": 14,
+      "tipi_domanda": [
+        {
+          "id": "Q",
+          "nome": "Crocetta (4 opzioni)",
+          "opzioni": 4,
+          "giusta": 2,
+          "sbagliata": -1,
+          "vuota": 0
+        }
+      ],
+      "domande": [
+        {
+          "tipo": "Q",
+          "quante": 6
+        }
+      ],
+      "note": "Gli esercizi valgono fino a 18 punti: qui «base» è quanto pensi di prendere dagli esercizi."
+    }
+  ],
+  "parziali": {
+    "regola": "Due parziali; media almeno 18 con nessuno sotto 15."
+  },
+  "rifiuto": {
+    "consentito": true,
+    "note": ""
+  }
+}

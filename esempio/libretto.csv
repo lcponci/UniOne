@@ -1,0 +1,10 @@
+﻿id;insegnamento;voto;lode;idoneo;data;stato;prova;note;fonte;inserito_il;modificato_il
+l-an1;an1;26;no;;2026-01-22;verbalizzato;an1-o1;;Dati inventati (prova);2026-12-01;
+l-geo;geo;30;sì;;2026-01-19;modulo_superato;geo-p2;Media dei parziali 31,5/33;Dati inventati (prova);2026-12-01;
+l-chi;chi;23;no;;2026-02-12;verbalizzato;chi-c2;;Dati inventati (prova);2026-12-01;
+l-ing;ing;;no;sì;2026-04-20;verbalizzato;;;Dati inventati (prova);2026-12-01;
+l-inf;inf;30;sì;;2026-06-30;verbalizzato;inf-s1;;Dati inventati (prova);2026-12-01;
+l-fis1;fis1;28;no;;2026-07-10;verbalizzato;fis1-o1;;Dati inventati (prova);2026-12-01;
+l-bio;bio;25;no;;2026-09-15;verbalizzato;bio-s2;;Dati inventati (prova);2026-12-01;
+l-sic;sic;;no;sì;2026-11-10;verbalizzato;;;Dati inventati (prova);2026-12-01;
+l-cn;cn;27;no;;2026-11-18;modulo_superato;cn-s2;;Dati inventati (prova);2026-12-01;

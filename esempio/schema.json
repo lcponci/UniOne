@@ -1,0 +1,181 @@
+{
+  "versione": 1,
+  "descrizione": "Descrizione delle tabelle CSV di UniOne. Ogni tabella è un file <nome>.csv con separatore ';', codifica UTF-8 (con BOM) e una riga di intestazione. Decimali con la virgola, date AAAA-MM-GG, orari HH:MM, sì/no scritti per esteso.",
+  "tipi": {
+    "testo": "testo libero",
+    "id": "codice breve senza spazi (lettere minuscole, cifre, trattini), unico nella tabella",
+    "rif": "codice di una riga di un'altra tabella",
+    "lista": "più codici separati da virgola",
+    "data": "data AAAA-MM-GG",
+    "ora": "orario HH:MM",
+    "numero": "numero, con la virgola per i decimali",
+    "intero": "numero intero",
+    "sino": "sì oppure no",
+    "scelta": "uno dei valori elencati",
+    "file": "percorso di un file dentro questa cartella"
+  },
+  "comuni": [
+    { "nome": "fonte", "tipo": "testo", "descrizione": "Da dove viene il dato (es. «Moodle Geometria», «Gestione carriera», «UniOne (app)»)." },
+    { "nome": "inserito_il", "tipo": "data", "descrizione": "Quando il dato è stato inserito." },
+    { "nome": "modificato_il", "tipo": "data", "descrizione": "Ultima modifica (lo storico completo è nella cronologia Git)." }
+  ],
+  "tabelle": {
+    "percorsi": {
+      "descrizione": "I percorsi di studio: oggi la triennale, un domani una magistrale.",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true, "descrizione": "Codice del percorso (es. L-triennale)." },
+        { "nome": "nome", "tipo": "testo", "obbligatorio": true, "descrizione": "Nome del corso di laurea." },
+        { "nome": "livello", "tipo": "scelta", "valori": ["triennale", "magistrale", "altro"], "obbligatorio": true },
+        { "nome": "classe", "tipo": "testo", "descrizione": "Classe di laurea (es. L-8/L-9)." },
+        { "nome": "ateneo", "tipo": "testo" },
+        { "nome": "anno_inizio", "tipo": "intero", "descrizione": "Anno solare di immatricolazione (es. 2026 per l'A.A. 2026/27)." },
+        { "nome": "cfu_totali", "tipo": "intero", "obbligatorio": true },
+        { "nome": "regolamento_laurea", "tipo": "file", "descrizione": "File JSON con il calcolo del voto di laurea." },
+        { "nome": "stato", "tipo": "scelta", "valori": ["in_corso", "concluso", "futuro"] },
+        { "nome": "note", "tipo": "testo" }
+      ]
+    },
+    "piano": {
+      "descrizione": "Il piano di studi: tutti gli insegnamenti, sostenuti e da sostenere.",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true, "descrizione": "Codice breve dell'insegnamento (es. an1)." },
+        { "nome": "percorso", "tipo": "rif", "tabella": "percorsi", "obbligatorio": true },
+        { "nome": "nome", "tipo": "testo", "obbligatorio": true },
+        { "nome": "anno", "tipo": "intero", "obbligatorio": true, "descrizione": "Anno di corso (1, 2, 3…)." },
+        { "nome": "semestre", "tipo": "scelta", "valori": ["1", "2", "annuale"] },
+        { "nome": "cfu", "tipo": "numero", "obbligatorio": true },
+        { "nome": "ssd", "tipo": "testo", "descrizione": "Settore scientifico-disciplinare." },
+        { "nome": "tipo", "tipo": "scelta", "valori": ["esame", "integrato", "modulo", "idoneita", "scelta", "tirocinio", "prova_finale"], "obbligatorio": true, "descrizione": "«integrato» = esame fatto di moduli; «modulo» = parte di un integrato (indicato in modulo_di)." },
+        { "nome": "modulo_di", "tipo": "rif", "tabella": "piano", "descrizione": "Per i moduli: l'esame integrato di cui fanno parte." },
+        { "nome": "valutazione", "tipo": "scelta", "valori": ["voto", "idoneita"], "obbligatorio": true },
+        { "nome": "codice_ateneo", "tipo": "testo", "descrizione": "Codice ufficiale dell'insegnamento (es. B030514)." },
+        { "nome": "docenti", "tipo": "testo" },
+        { "nome": "regole", "tipo": "file", "descrizione": "File JSON con struttura delle prove e punteggi." },
+        { "nome": "scheda", "tipo": "file", "descrizione": "File Markdown con la scheda del corso." },
+        { "nome": "sigla", "tipo": "testo", "descrizione": "2-3 lettere per le etichette (es. An)." },
+        { "nome": "note", "tipo": "testo" }
+      ]
+    },
+    "libretto": {
+      "descrizione": "Voti ottenuti: esami verbalizzati, voti accettati da verbalizzare, moduli superati.",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true },
+        { "nome": "insegnamento", "tipo": "rif", "tabella": "piano", "obbligatorio": true },
+        { "nome": "voto", "tipo": "intero", "descrizione": "Voto in trentesimi (18–30). Vuoto per le idoneità." },
+        { "nome": "lode", "tipo": "sino" },
+        { "nome": "idoneo", "tipo": "sino", "descrizione": "Per le idoneità." },
+        { "nome": "data", "tipo": "data", "obbligatorio": true },
+        { "nome": "stato", "tipo": "scelta", "valori": ["verbalizzato", "accettato", "modulo_superato"], "obbligatorio": true, "descrizione": "«accettato» = voto accettato ma non ancora in carriera; «modulo_superato» = parte di un integrato non ancora completo." },
+        { "nome": "prova", "tipo": "rif", "tabella": "prove", "descrizione": "La prova da cui viene il voto, se registrata." },
+        { "nome": "note", "tipo": "testo" }
+      ]
+    },
+    "prove": {
+      "descrizione": "Ogni prova sostenuta (parziali, scritti, orali, test, appelli), anche quelle non superate o con voto rifiutato. È l'archivio del percorso.",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true },
+        { "nome": "insegnamento", "tipo": "rif", "tabella": "piano", "obbligatorio": true },
+        { "nome": "appello", "tipo": "rif", "tabella": "appelli", "descrizione": "L'appello del calendario, se c'è." },
+        { "nome": "tipo", "tipo": "scelta", "valori": ["parziale", "scritto", "orale", "test", "appello", "esonero", "altro"], "obbligatorio": true },
+        { "nome": "nome", "tipo": "testo", "obbligatorio": true, "descrizione": "Es. «1° parziale», «Scritto di gennaio»." },
+        { "nome": "data", "tipo": "data", "obbligatorio": true },
+        { "nome": "punteggio", "tipo": "numero", "descrizione": "Il punteggio ottenuto nella scala della prova." },
+        { "nome": "massimo", "tipo": "numero", "descrizione": "Il punteggio massimo della prova (es. 33)." },
+        { "nome": "voto", "tipo": "numero", "descrizione": "Il voto in trentesimi proposto (se diverso dal punteggio)." },
+        { "nome": "esito", "tipo": "scelta", "valori": ["superata", "non_superata", "ritirato", "assente", "in_attesa"], "obbligatorio": true },
+        { "nome": "decisione", "tipo": "scelta", "valori": ["accettato", "rifiutato"], "descrizione": "Per i voti finali: accettato o rifiutato. Vuoto = da decidere o non serve." },
+        { "nome": "classe_file", "tipo": "file", "descrizione": "Esiti della classe (cartella classe/)." },
+        { "nome": "analisi", "tipo": "file", "descrizione": "Analisi della classe (cartella analisi/)." },
+        { "nome": "note", "tipo": "testo" }
+      ]
+    },
+    "appelli": {
+      "descrizione": "Calendario: appelli, parziali, test, orali, tutorati.",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true },
+        { "nome": "insegnamento", "tipo": "rif", "tabella": "piano", "obbligatorio": true },
+        { "nome": "tipo", "tipo": "scelta", "valori": ["appello", "parziale", "test", "orale", "tutorato", "altro"], "obbligatorio": true },
+        { "nome": "nome", "tipo": "testo", "obbligatorio": true },
+        { "nome": "data", "tipo": "data", "obbligatorio": true },
+        { "nome": "ora_inizio", "tipo": "ora" },
+        { "nome": "ora_fine", "tipo": "ora" },
+        { "nome": "aula", "tipo": "testo" },
+        { "nome": "sede", "tipo": "testo" },
+        { "nome": "iscrizione_apre", "tipo": "data" },
+        { "nome": "iscrizione_chiude", "tipo": "data" },
+        { "nome": "iscrizione_dove", "tipo": "testo", "descrizione": "Es. «Moodle», «Gestione carriera»." },
+        { "nome": "iscrizione_stimata", "tipo": "sino", "descrizione": "sì = date d'iscrizione stimate dalle regole, non ufficiali." },
+        { "nome": "iscritto", "tipo": "sino" },
+        { "nome": "scelto", "tipo": "sino", "descrizione": "sì = appello che pensi di fare (per lo strumento della sessione)." },
+        { "nome": "gcal_id", "tipo": "testo", "descrizione": "Codice dell'evento creato su Google Calendar (per non duplicarlo)." },
+        { "nome": "stato", "tipo": "scelta", "valori": ["confermato", "provvisorio", "annullato"] },
+        { "nome": "note", "tipo": "testo" }
+      ]
+    },
+    "sessioni": {
+      "descrizione": "Le sessioni d'esame di ogni anno accademico.",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true },
+        { "nome": "percorso", "tipo": "rif", "tabella": "percorsi" },
+        { "nome": "anno_accademico", "tipo": "testo", "obbligatorio": true, "descrizione": "Es. 2026/27." },
+        { "nome": "nome", "tipo": "testo", "obbligatorio": true },
+        { "nome": "inizio", "tipo": "data", "obbligatorio": true },
+        { "nome": "fine", "tipo": "data", "obbligatorio": true },
+        { "nome": "note", "tipo": "testo" }
+      ]
+    },
+    "classe_statistiche": {
+      "descrizione": "Statistiche della classe per una prova, quando il docente pubblica solo i riassunti (o calcolate dall'elenco completo).",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true },
+        { "nome": "prova", "tipo": "rif", "tabella": "prove", "obbligatorio": true },
+        { "nome": "n_iscritti", "tipo": "intero" },
+        { "nome": "n_presenti", "tipo": "intero" },
+        { "nome": "n_promossi", "tipo": "intero" },
+        { "nome": "media", "tipo": "numero" },
+        { "nome": "mediana", "tipo": "numero" },
+        { "nome": "dev_std", "tipo": "numero" },
+        { "nome": "minimo", "tipo": "numero" },
+        { "nome": "massimo", "tipo": "numero" },
+        { "nome": "note", "tipo": "testo" }
+      ]
+    },
+    "scadenze": {
+      "descrizione": "Scadenze non legate agli esami: tasse, piano di studi, tirocinio, tesi, borsa di studio.",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true },
+        { "nome": "percorso", "tipo": "rif", "tabella": "percorsi" },
+        { "nome": "titolo", "tipo": "testo", "obbligatorio": true },
+        { "nome": "categoria", "tipo": "scelta", "valori": ["tasse", "piano_studi", "tirocinio", "tesi", "dsu", "iscrizione", "altro"], "obbligatorio": true },
+        { "nome": "data", "tipo": "data", "obbligatorio": true },
+        { "nome": "avviso_giorni", "tipo": "intero", "descrizione": "Quanti giorni prima avvisare (predefinito 14)." },
+        { "nome": "fatto", "tipo": "sino" },
+        { "nome": "link", "tipo": "testo" },
+        { "nome": "note", "tipo": "testo" }
+      ]
+    },
+    "requisiti": {
+      "descrizione": "Propedeuticità, sbarramenti e CFU minimi (borsa di studio, tasse).",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true },
+        { "nome": "percorso", "tipo": "rif", "tabella": "percorsi" },
+        { "nome": "tipo", "tipo": "scelta", "valori": ["propedeuticita", "sbarramento", "cfu_minimi"], "obbligatorio": true, "descrizione": "propedeuticita: per sostenere «insegnamento» servono gli esami in «richiede». sbarramento/cfu_minimi: servono «cfu_minimi» CFU entro «entro»." },
+        { "nome": "titolo", "tipo": "testo", "obbligatorio": true },
+        { "nome": "insegnamento", "tipo": "rif", "tabella": "piano" },
+        { "nome": "richiede", "tipo": "lista", "tabella": "piano" },
+        { "nome": "cfu_minimi", "tipo": "numero" },
+        { "nome": "entro", "tipo": "data" },
+        { "nome": "ambito", "tipo": "testo", "descrizione": "Es. «Borsa DSU», «Riduzione tasse», «Iscrizione al 3° anno»." },
+        { "nome": "solo_integrati_completi", "tipo": "sino", "descrizione": "sì = i CFU di un esame integrato contano solo quando tutti i moduli sono superati." },
+        { "nome": "note", "tipo": "testo" }
+      ]
+    }
+  },
+  "file_liberi": {
+    "classe/": "Esiti della classe per una prova: CSV con almeno la colonna «voto» (o «punteggio»); le altre colonne (es. matricola) restano come fornite. Gli originali (PDF, Excel…) in classe/originali/.",
+    "analisi/": "Analisi degli esiti della classe, in Markdown.",
+    "corsi/": "Schede dei corsi, in Markdown.",
+    "regole/": "Regole di calcolo in JSON (voto di laurea, struttura delle prove, punteggi).",
+    "auto/": "Dati scaricati automaticamente (es. orario da Kairos). Non modificarli a mano: vengono riscritti."
+  }
+}

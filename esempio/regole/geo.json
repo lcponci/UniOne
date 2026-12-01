@@ -1,0 +1,117 @@
+{
+  "insegnamento": "geo",
+  "titolo": "Geometria: prove scritte (INVENTATE)",
+  "fonte": "Dati inventati (prova)",
+  "inserito_il": "2026-12-01",
+  "prove": [
+    {
+      "id": "scritto",
+      "nome": "Scritto a crocette (anche ogni parziale)",
+      "durata": "2 ore",
+      "massimo": 33,
+      "soglia": 18,
+      "base": 0,
+      "tipi_domanda": [
+        {
+          "id": "A",
+          "nome": "Tipo A (4 opzioni)",
+          "opzioni": 4,
+          "giusta": 3,
+          "sbagliata": -0.75,
+          "vuota": 0
+        },
+        {
+          "id": "B",
+          "nome": "Tipo B (4 opzioni, vuota penalizzata)",
+          "opzioni": 4,
+          "giusta": 3,
+          "sbagliata": -1,
+          "vuota": -0.5
+        },
+        {
+          "id": "C",
+          "nome": "Tipo C (5 opzioni)",
+          "opzioni": 5,
+          "giusta": 4,
+          "sbagliata": -1.6,
+          "vuota": 0
+        }
+      ],
+      "domande": [
+        {
+          "tipo": "A",
+          "quante": 3
+        },
+        {
+          "tipo": "B",
+          "quante": 4
+        },
+        {
+          "tipo": "C",
+          "quante": 3
+        }
+      ],
+      "note": "33 punti = 30 e lode."
+    }
+  ],
+  "parziali": {
+    "regola": "Al 2° parziale si accede con almeno 15 al 1°. Superati se la media è almeno 18 e nessun voto è sotto 15."
+  },
+  "rifiuto": {
+    "consentito": true,
+    "note": "Il voto dello scritto si può rifiutare."
+  },
+  "calcolatori": [
+    {
+      "id": "parziali",
+      "titolo": "Parziali: li supero?",
+      "input": [
+        {
+          "var": "p1",
+          "etichetta": "1° parziale (0–33)",
+          "min": 0,
+          "max": 33,
+          "passo": 0.5,
+          "predefinito": 16
+        },
+        {
+          "var": "p2",
+          "etichetta": "2° parziale (0–33)",
+          "min": 0,
+          "max": 33,
+          "passo": 0.5,
+          "predefinito": 22
+        }
+      ],
+      "passi": [
+        {
+          "var": "media",
+          "espressione": "(p1 + p2) / 2",
+          "etichetta": "Media dei due parziali"
+        }
+      ],
+      "esiti": [
+        {
+          "se": "p1 < 15",
+          "tipo": "ko",
+          "testo": "Con {p1} al 1° non puoi fare il 2°: serve almeno 15."
+        },
+        {
+          "se": "p2 < 15",
+          "tipo": "ko",
+          "testo": "Il 2° è sotto 15: parziali non superati."
+        },
+        {
+          "se": "media < 18",
+          "tipo": "ko",
+          "testo": "Media {media}: sotto 18, parziali non superati."
+        },
+        {
+          "se": "media >= 18",
+          "tipo": "ok",
+          "testo": "Media {media}: parziali superati."
+        }
+      ]
+    }
+  ]
+}

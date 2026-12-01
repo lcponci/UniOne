@@ -1,0 +1,16 @@
+{
+  "insegnamento": "geo-cn",
+  "titolo": "Geometria e Calcolo Numerico: come si calcola il voto",
+  "fonte": "Dati inventati (prova)",
+  "inserito_il": "2026-12-01",
+  "integrato": {
+    "lode_vale": 31,
+    "arrotondamento": "vicino",
+    "lode_se": "m > 30.5",
+    "spiegazione": "Media pesata sui CFU dei due moduli; il 30 e lode di Geometria vale 31. Lode se la media supera 30,5."
+  },
+  "rifiuto": {
+    "consentito": true,
+    "note": "Ogni modulo si può rifiutare separatamente."
+  }
+}

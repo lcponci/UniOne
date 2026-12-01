@@ -1,0 +1,69 @@
+{
+  "titolo": "Voto di laurea (REGOLAMENTO INVENTATO per le prove)",
+  "fonte": "Dati inventati (prova)",
+  "inserito_il": "2026-12-01",
+  "media": {
+    "lode_vale": 30,
+    "spiegazione": "Il 30 e lode vale 30 nella media."
+  },
+  "input": [
+    {
+      "var": "tesi",
+      "etichetta": "Punti della prova finale",
+      "min": 0,
+      "max": 6,
+      "passo": 0.5,
+      "predefinito": 4,
+      "spiegazione": "Assegnati dalla commissione (da 0 a 6)."
+    },
+    {
+      "var": "in_corso",
+      "etichetta": "Laurea entro la durata normale (3 anni)",
+      "tipo": "sino",
+      "predefinito": 1,
+      "spiegazione": "2 punti in più se ti laurei in corso."
+    }
+  ],
+  "passi": [
+    {
+      "var": "M",
+      "espressione": "media_ponderata",
+      "etichetta": "Media ponderata sui CFU",
+      "spiegazione": "Somma di voto × CFU, divisa per la somma dei CFU con voto."
+    },
+    {
+      "var": "B",
+      "espressione": "M * 110 / 30",
+      "etichetta": "Media in centodecimi",
+      "spiegazione": "La media in trentesimi riportata su 110."
+    },
+    {
+      "var": "Lo",
+      "espressione": "min(n_lodi * 0.5, 2)",
+      "etichetta": "Bonus lodi",
+      "spiegazione": "Mezzo punto per ogni lode, al massimo 2."
+    },
+    {
+      "var": "C",
+      "espressione": "in_corso ? 2 : 0",
+      "etichetta": "Bonus laurea in corso",
+      "spiegazione": "2 punti se in corso."
+    },
+    {
+      "var": "T",
+      "espressione": "B + tesi + Lo + C",
+      "etichetta": "Totale prima dell'arrotondamento"
+    },
+    {
+      "var": "finale",
+      "espressione": "min(110, vicino(T))",
+      "etichetta": "Voto di laurea",
+      "spiegazione": "Arrotondato all'intero più vicino (da ,5 in su per eccesso), al massimo 110."
+    }
+  ],
+  "risultato": "finale",
+  "lode": {
+    "condizione": "T >= 112",
+    "spiegazione": "La lode si può chiedere se il totale prima dell'arrotondamento arriva ad almeno 112."
+  }
+}

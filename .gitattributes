@@ -1,0 +1,2 @@
+# Conserva ogni file esattamente com'è (niente conversione degli a capo): i CSV restano in formato Excel.
+* -text

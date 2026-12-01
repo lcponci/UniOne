@@ -1,0 +1,8 @@
+﻿id;percorso;anno_accademico;nome;inizio;fine;note;fonte;inserito_il;modificato_il
+s25-inv;L-triennale;2025/26;Sessione invernale;2026-01-07;2026-02-20;;Dati inventati (prova);2026-12-01;
+s25-est;L-triennale;2025/26;Sessione estiva;2026-06-08;2026-07-31;;Dati inventati (prova);2026-12-01;
+s25-aut;L-triennale;2025/26;Sessione autunnale;2026-08-31;2026-09-25;;Dati inventati (prova);2026-12-01;
+s26-inv;L-triennale;2026/27;Sessione invernale;2026-12-14;2027-02-19;;Dati inventati (prova);2026-12-01;
+s26-apr;L-triennale;2026/27;Appelli di aprile;2027-04-06;2027-04-16;;Dati inventati (prova);2026-12-01;
+s26-est;L-triennale;2026/27;Sessione estiva;2027-06-14;2027-07-30;;Dati inventati (prova);2026-12-01;
+s26-aut;L-triennale;2026/27;Sessione autunnale;2027-09-01;2027-09-24;;Dati inventati (prova);2026-12-01;

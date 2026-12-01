@@ -1,0 +1,23 @@
+# UniOne – app (repository pubblico `unione`)
+
+Dashboard universitaria personale. **Qui c'è solo il codice**: i dati veri stanno nel repository privato `unione-dati` (cartella `../dati`). Nessun dato personale va mai in questo repository.
+
+## Regole
+- Rispondi in italiano, spiegando in modo semplice (l'utente è alle prime armi).
+- JavaScript semplice a moduli, **nessuna compilazione**, nessuna libreria esterna (a parte Google Identity per Calendar, caricata solo quando serve).
+- Ogni calcolo mostra i passaggi: niente decisioni "chiuse", niente indicatori "quanto ti manca per X".
+- Grafici: palette validata (vedi `css/app.css`, variabili `--serie-*`), legenda + etichette dirette + vista tabella.
+- I dati di prova (`esempio/`) sono **inventati**; si rigenerano con `node strumenti/genera-esempio.mjs` (non modificarli a mano).
+
+## Prima di pubblicare
+1. `node strumenti/controlla.mjs` deve dire «Tutto in ordine» (sintassi, elenco offline, versioni, schema, dati di prova, prove dei calcoli).
+2. Se cambia un file dell'app: aumentare la versione in `js/versione.js` **e** `VERSIONE` in `sw.js`; se si aggiunge un file, aggiungerlo a `FILE_APP` in `sw.js`.
+3. Prova nel browser: `python -m http.server 8765` e `node laboratorio/pilota.mjs <scenario.json>` (Edge senza finestra; `laboratorio/` non va su Git).
+   Su `localhost` il service worker è spento; per provare l'offline usare `http://127.0.0.2:8765/`.
+
+## Struttura
+- `js/dati.js` carica i dati (prova: `esempio/` + modifiche in localStorage; reale: GitHub privato) · `js/sincro.js` salva su GitHub.
+- `js/modello.js` ricava carriera, appelli, requisiti, avvisi · `js/calcoli/*` matematica pura (provata da `strumenti/prove-calcoli.mjs`).
+- `js/viste/*` una pagina per file, ognuna esporta `vista(main, parametri)` · `js/azioni.js` azioni comuni (iscritto, esito, decisione…).
+- `js/calendario/*` evento → .ics e Google Calendar (proprietà privata `unione` = id appello, per non creare doppioni).
+- `schema.json` (in `esempio/` e in `../dati/`) descrive tabelle e colonne: devono restare uguali.

@@ -1,0 +1,26 @@
+﻿id;percorso;nome;anno;semestre;cfu;ssd;tipo;modulo_di;valutazione;codice_ateneo;docenti;regole;scheda;sigla;note;fonte;inserito_il;modificato_il
+an1;L-triennale;Analisi Matematica I;1;1;9;MAT/05;esame;;voto;X562322;Prof. Aldo Pagani;regole/an1.json;corsi/an1.md;An1;;Dati inventati (prova);2026-12-01;
+geo-cn;L-triennale;Geometria e Calcolo Numerico;1;annuale;12;;integrato;;voto;X546395;;regole/geo-cn.json;;GCN;;Dati inventati (prova);2026-12-01;
+geo;L-triennale;Geometria e Algebra Lineare;1;1;6;MAT/03;modulo;geo-cn;voto;X776594;Prof.ssa Livia Serra;regole/geo.json;corsi/geo.md;Geo;;Dati inventati (prova);2026-12-01;
+cn;L-triennale;Calcolo Numerico;1;2;6;MAT/08;modulo;geo-cn;voto;X728071;Prof. Bruno Fabbri;;;CN;;Dati inventati (prova);2026-12-01;
+chi;L-triennale;Chimica;1;1;9;CHIM/07;esame;;voto;X273184;Prof.ssa Carla Neri;regole/chi.json;corsi/chi.md;Ch;;Dati inventati (prova);2026-12-01;
+fis1;L-triennale;Fisica I;1;2;9;FIS/01;esame;;voto;X810756;Prof. Dario Conti;;;Fi1;;Dati inventati (prova);2026-12-01;
+inf;L-triennale;Fondamenti di Informatica;1;2;9;ING-INF/05;esame;;voto;X363842;Prof.ssa Elena Galli;;;Inf;;Dati inventati (prova);2026-12-01;
+bio;L-triennale;Biologia e Biochimica;1;2;9;BIO/10;esame;;voto;X950954;Prof. Fabio Riva;;;Bio;;Dati inventati (prova);2026-12-01;
+ing;L-triennale;Lingua inglese B1;1;2;3;;idoneita;;idoneita;X169886;;;;Eng;;Dati inventati (prova);2026-12-01;
+an2;L-triennale;Analisi Matematica II;2;1;9;MAT/05;esame;;voto;X151077;Prof. Aldo Pagani;regole/an2.json;corsi/an2.md;An2;;Dati inventati (prova);2026-12-01;
+fis2;L-triennale;Fisica II;2;1;9;FIS/01;esame;;voto;X421036;Prof.ssa Gaia Marino;regole/fis2.json;corsi/fis2.md;Fi2;;Dati inventati (prova);2026-12-01;
+ele;L-triennale;Elettrotecnica;2;1;9;ING-IND/31;esame;;voto;X780593;Prof. Ivo Ferri;regole/ele.json;corsi/ele.md;El;;Dati inventati (prova);2026-12-01;
+sic;L-triennale;Sicurezza nei laboratori;2;1;3;;idoneita;;idoneita;X551458;;;;Sic;;Dati inventati (prova);2026-12-01;
+fisiol;L-triennale;Fisiologia;2;2;6;BIO/09;esame;;voto;X147510;Prof.ssa Lara Testa;;;Fsl;;Dati inventati (prova);2026-12-01;
+seg;L-triennale;Teoria dei Segnali;2;2;9;ING-INF/03;esame;;voto;X777294;Prof. Marco Villa;;;Seg;;Dati inventati (prova);2026-12-01;
+bmat;L-triennale;Biomateriali;2;2;9;ING-IND/34;esame;;voto;X584681;Prof.ssa Nora Gatti;;;BMt;;Dati inventati (prova);2026-12-01;
+prob;L-triennale;Probabilità e Statistica;2;2;6;MAT/06;esame;;voto;X988114;Prof. Oscar Leone;regole/prob.json;;PS;;Dati inventati (prova);2026-12-01;
+elb;L-triennale;Elettronica;3;1;9;ING-INF/01;esame;;voto;X891342;;;;Elb;;Dati inventati (prova);2026-12-01;
+bimm;L-triennale;Bioimmagini;3;1;9;ING-INF/06;esame;;voto;X221156;;;;BIm;;Dati inventati (prova);2026-12-01;
+aut;L-triennale;Fondamenti di Automatica;3;1;9;ING-INF/04;esame;;voto;X293800;;;;Aut;;Dati inventati (prova);2026-12-01;
+strum;L-triennale;Strumentazione Biomedica;3;2;9;ING-INF/06;esame;;voto;X843159;;;;Str;;Dati inventati (prova);2026-12-01;
+scelta1;L-triennale;Insegnamento a scelta 1;3;2;6;;scelta;;voto;X766645;;;;S1;;Dati inventati (prova);2026-12-01;
+scelta2;L-triennale;Insegnamento a scelta 2;3;2;6;;scelta;;voto;X721361;;;;S2;;Dati inventati (prova);2026-12-01;
+tir;L-triennale;Tirocinio;3;2;9;;tirocinio;;idoneita;X243461;;;;Tir;;Dati inventati (prova);2026-12-01;
+pf;L-triennale;Prova finale;3;2;3;;prova_finale;;idoneita;X853972;;;;PF;;Dati inventati (prova);2026-12-01;

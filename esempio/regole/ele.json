@@ -1,0 +1,20 @@
+{
+  "insegnamento": "ele",
+  "titolo": "Elettrotecnica (INVENTATE)",
+  "fonte": "Dati inventati (prova)",
+  "inserito_il": "2026-12-01",
+  "prove": [
+    {
+      "id": "scritto",
+      "nome": "Scritto: 4 esercizi",
+      "durata": "3 ore",
+      "massimo": 30,
+      "soglia": 18,
+      "note": "Orale facoltativo per chi ha almeno 24."
+    }
+  ],
+  "rifiuto": {
+    "consentito": true,
+    "note": "Il voto si può rifiutare entro 7 giorni dalla pubblicazione; si può rifiutare al massimo 2 volte nello stesso anno."
+  }
+}

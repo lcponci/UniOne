@@ -1,0 +1,36 @@
+{
+  "insegnamento": "prob",
+  "titolo": "Probabilità e Statistica (INVENTATE)",
+  "fonte": "Dati inventati (prova)",
+  "inserito_il": "2026-12-01",
+  "prove": [
+    {
+      "id": "quiz",
+      "nome": "Quiz: 20 domande",
+      "durata": "1 ora",
+      "massimo": 30,
+      "soglia": 18,
+      "base": 0,
+      "tipi_domanda": [
+        {
+          "id": "P",
+          "nome": "Domanda (3 opzioni)",
+          "opzioni": 3,
+          "giusta": 1.5,
+          "sbagliata": -1,
+          "vuota": 0
+        }
+      ],
+      "domande": [
+        {
+          "tipo": "P",
+          "quante": 20
+        }
+      ]
+    }
+  ],
+  "rifiuto": {
+    "consentito": false,
+    "note": "Il voto del quiz non si può rifiutare: si può solo non consegnare."
+  }
+}

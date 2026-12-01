@@ -1,0 +1,18 @@
+﻿id;insegnamento;appello;tipo;nome;data;punteggio;massimo;voto;esito;decisione;classe_file;analisi;note;fonte;inserito_il;modificato_il
+geo-p1;geo;;parziale;1° parziale;2025-11-17;30;33;;superata;;classe/2025-11-17-geo-p1.csv;analisi/2025-11-17-geo-p1.md;;Dati inventati (prova);2026-12-01;
+geo-p2;geo;;parziale;2° parziale;2026-01-19;33;33;;superata;;classe/2026-01-19-geo-p2.csv;;Media dei parziali 31,5 → 30 e lode;Dati inventati (prova);2026-12-01;
+an1-s1;an1;;scritto;Scritto di gennaio;2026-01-12;24;30;;superata;;classe/2026-01-12-an1-scritto.csv;analisi/2026-01-12-an1-scritto.md;;Dati inventati (prova);2026-12-01;
+an1-o1;an1;;orale;Orale;2026-01-22;;;26;superata;accettato;;;;Dati inventati (prova);2026-12-01;
+chi-t1;chi;;test;Test al computer;2026-01-12;22;30;;superata;;;;;Dati inventati (prova);2026-12-01;
+chi-c1;chi;;scritto;Compito di gennaio;2026-01-15;17;30;19;superata;rifiutato;;;Compito 17 + bonus test 2 = 19: rifiutato;Dati inventati (prova);2026-12-01;
+chi-t2;chi;;test;Test al computer;2026-02-05;25;30;;superata;;;;;Dati inventati (prova);2026-12-01;
+chi-c2;chi;;scritto;Compito di febbraio;2026-02-09;20;30;23;superata;accettato;;;Compito 20 + bonus test 3 = 23;Dati inventati (prova);2026-12-01;
+fis1-s1;fis1;;scritto;Scritto di giugno;2026-06-20;24;30;;superata;;classe/2026-06-20-fis1-scritto.csv;;;Dati inventati (prova);2026-12-01;
+fis1-o1;fis1;;orale;Orale;2026-07-10;;;28;superata;accettato;;;;Dati inventati (prova);2026-12-01;
+inf-s1;inf;;appello;Appello di giugno;2026-06-30;31;31;30;superata;accettato;;;30 e lode;Dati inventati (prova);2026-12-01;
+bio-s1;bio;;appello;Appello di giugno;2026-06-25;15;30;;non_superata;;;;;Dati inventati (prova);2026-12-01;
+bio-s2;bio;;appello;Appello di settembre;2026-09-15;;;25;superata;accettato;;;;Dati inventati (prova);2026-12-01;
+cn-s1;cn;;appello;Appello di luglio;2026-07-15;;;22;superata;rifiutato;;;;Dati inventati (prova);2026-12-01;
+cn-s2;cn;;appello;Appello di novembre;2026-11-18;;;27;superata;accettato;;;;Dati inventati (prova);2026-12-01;
+an2-p1;an2;;parziale;1° parziale;2026-11-12;22;30;;superata;;;;;Dati inventati (prova);2026-12-01;
+ele-a1;ele;ele-a0;appello;Appello anticipato di novembre;2026-11-26;24;30;24;superata;;classe/2026-11-26-ele.csv;;Voto proposto: da accettare o rifiutare entro il 05/12;Dati inventati (prova);2026-12-01;
