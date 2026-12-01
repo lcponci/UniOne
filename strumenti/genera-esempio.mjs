@@ -1,4 +1,4 @@
-﻿// Genera il set di DATI INVENTATI in esempio/ (per provare UniOne senza dati veri).
+// Genera il set di DATI INVENTATI in esempio/ (per provare UniOne senza dati veri).
 // Avvio: node strumenti/genera-esempio.mjs
 // Tutto è fittizio: corsi, docenti, regole, voti, date. Lo studente immaginario
 // si è immatricolato nel 2025 ed è al 2° anno (dicembre 2026).
@@ -311,9 +311,14 @@ json('regole/prob.json', {
 });
 
 // ---------------------------------------------------------------- schede dei corsi
+// Formato standard (vedi la skill /aggiorna): intestazione con docente, email, moodle;
+// sezioni "## ..." che l'app mostra come blocchi; "In breve" con punti "- **valore** spiegazione" → tessere.
 
 scrivi('corsi/geo.md', `---
 insegnamento: geo
+docente: Prof.ssa Livia Serra
+email: livia.serra@universita-di-prova.example
+moodle: https://example.org/moodle/geometria
 fonte: ${FONTE}
 aggiornata_il: ${INS}
 ---
@@ -323,103 +328,193 @@ aggiornata_il: ${INS}
 > Questa scheda serve solo a provare UniOne.
 
 ## In breve
-- **Modulo** di *Geometria e Calcolo Numerico* (12 CFU): il voto va in carriera solo quando superi anche Calcolo Numerico.
-- **Docente**: Prof.ssa Livia Serra · ricevimento il martedì 11–13.
-- **Esame**: scritto a crocette (10 domande, 2 ore), oppure due parziali durante il corso.
+- **≥ 18** Voto minimo per **superare lo scritto** (il massimo è 33).
+- **33 = 30L** 33 viene registrato come **30 e lode** e conta 31 nella media con Calcolo Numerico.
+- **10 · 2 h** **10 domande** a risposta multipla in **2 ore**. Le sbagliate tolgono punti.
+- **−4 gg** L'iscrizione apre circa **10 giorni prima** e chiude circa **4 giorni prima**.
+- **OFA** Puoi iscriverti solo se hai superato gli **OFA**.
+- **📵** Telefono al banco, **anche spento** = compito annullato.
 
-## Come funziona lo scritto
-| Tipo di domanda | Opzioni | Giusta | Sbagliata | Vuota |
-|---|---:|---:|---:|---:|
-| A | 4 | +3 | −0,75 | 0 |
-| B | 4 | +3 | −1 | −0,5 |
-| C | 5 | +4 | −1,6 | 0 |
+## Esame
+Geometria è un **modulo** dell'esame *Geometria e Calcolo Numerico* (12 CFU): il voto va in carriera solo quando superi anche Calcolo Numerico.
 
-- Massimo **33** punti (= 30 e lode), sufficienza **18**.
-- Per le strategie di risposta vedi la sezione *Strategie* di questo corso.
+- **Scritto** a crocette: 10 domande di tre tipi diversi (vedi *Struttura delle prove*).
+- **Orale** solo se il docente ti inserisce nella lista dopo lo scritto (voto sotto 20 o compito dubbio).
+- Il voto di Geometria **non scade**.
 
 ## Parziali
-1. Al 2° parziale si accede con almeno **15** al 1°.
-2. Superati se la media è almeno **18** e nessun voto è sotto 15.
+1. **1° parziale** a metà semestre, **2° parziale** a fine corso.
+2. Al 2° si accede con almeno **15** al 1°.
+3. Superati se la media è almeno **18** e nessun voto è sotto 15: la media diventa il voto d'esame.
 
-## Cosa portare
-- Documento, penne, calcolatrice **non scientifica**.
-- **Niente telefono** al banco, nemmeno spento.
+## Regole
+- Il voto dello scritto **si può rifiutare** comunicandolo al docente entro la verbalizzazione.
+- Nessun limite al numero di appelli.
+- Ogni domanda ha **una sola** risposta corretta: se pensi che non ce ne sia nessuna, segnalalo sul foglio.
+
+## Il giorno dell'esame
+- Documento d'identità e libretto.
+- Penne nere o blu, calcolatrice **non scientifica**.
+- **Niente telefono** al banco, nemmeno spento: va nello zaino.
+- Arriva 15 minuti prima: l'appello in aula inizia all'orario indicato.
 
 ## Programma
-- Spazi vettoriali, basi, dimensione
-- Matrici, determinante, sistemi lineari
-- Autovalori e diagonalizzazione
-- Geometria affine ed euclidea del piano e dello spazio
+1. Vettori nel piano e nello spazio, prodotto scalare e vettoriale
+2. Spazi vettoriali, sottospazi, basi e dimensione
+3. Matrici, determinante, rango, sistemi lineari (Rouché–Capelli)
+4. Applicazioni lineari, nucleo e immagine
+5. Autovalori, autovettori, diagonalizzazione
+6. Geometria affine ed euclidea: rette e piani, posizioni reciproche, distanze
+7. Coniche (cenni)
+
+## Libri e materiale
+| Cosa | Dove | Note |
+|---|---|---|
+| *Algebra lineare e geometria* (libro di prova) | Biblioteca, 3 copie | Capitoli 1–9 |
+| Dispense del corso | Moodle | Aggiornate ogni settimana |
+| Esercizi svolti | Moodle | Con le soluzioni dei parziali passati |
+| Simulazioni d'esame | Moodle, sezione «Esami» | 6 compiti degli anni scorsi |
+
+## Docenti e ricevimento
+- **Prof.ssa Livia Serra** · ricevimento il martedì 11–13, studio 214 (su appuntamento via email).
+- **Esercitatore**: Dott. Marco Bini · giovedì 14–15, aula 12.
+
+## Link
+- [Pagina Moodle del corso](https://example.org/moodle/geometria)
+- [Syllabus ufficiale](https://example.org/syllabus/geometria)
+
+## DSA e casi particolari
+- Tempo aggiuntivo del 30% e calcolatrice: da chiedere **almeno 10 giorni prima** all'ufficio inclusione.
+- Chi lavora può concordare un appello in altra data scrivendo al docente.
 `);
 
 scrivi('corsi/an1.md', `---
 insegnamento: an1
+docente: Prof. Aldo Pagani
+email: aldo.pagani@universita-di-prova.example
 fonte: ${FONTE}
+aggiornata_il: ${INS}
 ---
 # Analisi Matematica I
 
 > [!nota] Dati inventati
 
+## In breve
+- **6 / 10** Minimo nella 1ª parte (crocette) per far correggere la 2ª.
+- **+1 / −0,25** Crocetta giusta / sbagliata. Vuota: 0.
+- **> 22** Sopra 22 l'orale è facoltativo; sotto è obbligatorio.
+
 ## Esame
 1. **Scritto**, 1ª parte: 10 crocette (+1 giusta, −0,25 sbagliata). Serve almeno 6.
 2. **Scritto**, 2ª parte: 3 esercizi.
-3. **Orale** facoltativo sopra 22.
+3. **Orale**: facoltativo sopra 22, obbligatorio tra 18 e 22.
 
-## Materiali
+## Regole
+- Dopo **3 scritti insufficienti** nello stesso anno l'orale diventa obbligatorio.
+- Il voto si può rifiutare una volta per appello.
+
+## Programma
+- Numeri reali, successioni, limiti
+- Funzioni continue e derivabili, studio di funzione
+- Integrali di Riemann, integrali impropri
+- Serie numeriche, equazioni differenziali del primo ordine
+
+## Libri e materiale
 - *Analisi Uno*, libro di prova, cap. 1–9.
 - Esercizi settimanali su Moodle.
+
+## Docenti e ricevimento
+- **Prof. Aldo Pagani** · mercoledì 10–12, studio 108.
 `);
 
 scrivi('corsi/chi.md', `---
 insegnamento: chi
+docente: Prof.ssa Carla Neri
+email: carla.neri@universita-di-prova.example
 fonte: ${FONTE}
+aggiornata_il: ${INS}
 ---
 # Chimica
 
 > [!nota] Dati inventati
 
-## Esame in due fasi
+## In breve
+- **18 / 30** Minimo al test al computer per accedere al compito.
+- **+2…+4** Bonus del test sul compito, solo se il compito è già sufficiente.
+- **3–5 gg** Distanza tra test e compito.
+
+## Esame
 1. **Test** al computer: 30 domande in 40 minuti (+1 / 0 / −0,3). Serve **18**.
 2. **Compito** scritto 3–5 giorni dopo.
 
-Il test dà un **bonus** sul compito (+2, +3 o +4), ma solo se il compito è già sufficiente.
-
 > [!attenzione] Validità del test
 > Il test superato vale solo per lo stesso appello o per quello subito dopo.
+
+## Libri e materiale
+- *Chimica generale*, libro di prova.
+- Eserciziario con soluzioni (Moodle).
 `);
 
 scrivi('corsi/an2.md', `---
 insegnamento: an2
+docente: Prof. Aldo Pagani
+email: aldo.pagani@universita-di-prova.example
+moodle: https://example.org/moodle/analisi2
 fonte: ${FONTE}
+aggiornata_il: ${INS}
 ---
 # Analisi Matematica II
 
 > [!nota] Dati inventati
 
+## In breve
+- **2 parziali** Novembre e gennaio, in alternativa all'appello.
+- **≥ 15** Voto minimo in ciascun parziale.
+- **6 + 2** 6 crocette (+2 / −1 / 0) e 2 esercizi per prova.
+
 ## Esame
 - Due **parziali** (novembre e gennaio) oppure un **appello**.
 - Ogni prova: 6 crocette (+2 / −1 / 0) e 2 esercizi (fino a 18 punti).
-- Parziali superati con media ≥ 18 e nessun voto sotto 15.
+
+## Parziali
+- Superati con media ≥ 18 e nessun voto sotto 15.
+- Valgono fino all'appello di febbraio compreso.
 
 ## Programma
 - Funzioni di più variabili, derivate parziali, massimi e minimi
 - Integrali doppi e tripli
 - Serie di funzioni e di potenze
 - Equazioni differenziali (sistemi)
+
+## Libri e materiale
+- *Analisi Due*, libro di prova, cap. 1–7.
+- Video delle esercitazioni su Moodle.
+
+## Link
+- [Pagina Moodle del corso](https://example.org/moodle/analisi2)
 `);
 
 scrivi('corsi/ele.md', `---
 insegnamento: ele
+docente: Prof. Ivo Ferri
+email: ivo.ferri@universita-di-prova.example
 fonte: ${FONTE}
+aggiornata_il: ${INS}
 ---
 # Elettrotecnica
 
 > [!nota] Dati inventati
 
+## In breve
+- **4 esercizi** Scritto di 3 ore.
+- **≥ 24** Orale facoltativo per alzare il voto.
+- **7 gg** Tempo per rifiutare il voto dalla pubblicazione.
+
 ## Esame
 - **Scritto** con 4 esercizi (3 ore).
 - **Orale** facoltativo per chi prende almeno 24.
 
+## Regole
 > [!attenzione] Rifiuto del voto
 > Il voto si rifiuta entro **7 giorni** dalla pubblicazione, al massimo **2 volte** nello stesso anno accademico.
 
@@ -428,15 +523,26 @@ fonte: ${FONTE}
 - Regime sinusoidale, fasori, potenze
 - Transitori del primo e secondo ordine
 - Sistemi trifase
+
+## Libri e materiale
+- *Circuiti elettrici*, libro di prova.
+- Raccolta di temi d'esame con soluzioni.
 `);
 
 scrivi('corsi/fis2.md', `---
 insegnamento: fis2
+docente: Prof.ssa Gaia Marino
+email: gaia.marino@universita-di-prova.example
 fonte: ${FONTE}
+aggiornata_il: ${INS}
 ---
 # Fisica II
 
 > [!nota] Dati inventati
+
+## In breve
+- **3 × 10** Tre esercizi da 10 punti, 2 ore e 30.
+- **15–20** In questa fascia l'orale è obbligatorio.
 
 ## Esame
 - **Scritto**: 3 esercizi da 10 punti (2 ore e 30).
@@ -446,6 +552,9 @@ fonte: ${FONTE}
 - Elettrostatica, conduttori, dielettrici
 - Corrente elettrica, magnetostatica
 - Induzione, equazioni di Maxwell, onde
+
+## Libri e materiale
+- *Fisica 2*, libro di prova.
 `);
 
 // ---------------------------------------------------------------- analisi della classe

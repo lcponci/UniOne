@@ -6,7 +6,7 @@
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-function inline(testo) {
+export function inline(testo) {
   let s = esc(testo);
   const codici = [];
   s = s.replace(/`([^`]+)`/g, (_, c) => { codici.push(c); return `\u0000${codici.length - 1}\u0000`; });

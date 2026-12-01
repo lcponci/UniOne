@@ -93,7 +93,7 @@ function panoramica(c) {
   } else {
     lineeTempo(g, pt.map(x => ({ x: x.data, etichetta: `${dataMedia(x.data)} · ${x.esame.nome} (${x.esame.conVoto ? votoBreve(x.esame.voto, x.esame.lode) : 'idoneo'})`, valori: { p: x.mediaPonderata, a: x.mediaAritmetica } })),
       [{ chiave: 'p', nome: 'Ponderata', colore: 'var(--serie-1)' }, { chiave: 'a', nome: 'Aritmetica', colore: 'var(--serie-2)' }],
-      { yMin: Math.max(18, Math.floor(Math.min(...pt.map(x => Math.min(x.mediaPonderata, x.mediaAritmetica))) - 1)), yMax: 30, descrizione: 'Andamento della media ponderata e aritmetica dopo ogni esame' });
+      { yMin: Math.max(18, Math.floor(Math.min(...pt.map(x => Math.min(x.mediaPonderata, x.mediaAritmetica))) - 1)), yMax: 30, larghezza: Math.max(340, Math.min(1100, g.clientWidth || 720)), altezza: 280, descrizione: 'Andamento della media ponderata e aritmetica dopo ogni esame' });
   }
   c.querySelector('#mostra-tabella').onclick = () => { vistaTabella = !vistaTabella; panoramica(c); };
   c.querySelectorAll('.blocco').forEach(b => b.addEventListener('click', () => { selezionato = selezionato === b.dataset.id ? null : b.dataset.id; panoramica(c); }));

@@ -1,78 +1,186 @@
-// Pagina di un corso: scheda, strategie, calcolatori, accettare un voto, appelli, storico.
+// Pagina di un corso: panoramica a blocchi (come la vecchia guida), strategie, calcolatori, accettare un voto, storico.
 
-import { esc, num, voto, votoBreve, dataMedia, dataBreve, orario, etichetta, passaggi, quando, si, numero } from '../ui.js';
+import { esc, num, voto, votoBreve, dataMedia, dataBreve, orario, etichetta, passaggi, quando, si, numero, notifica, giorniDa } from '../ui.js';
 import * as M from '../modello.js';
 import * as dati from '../dati.js';
-import { markdown, intestazione } from '../markdown.js';
+import { markdown, intestazione, inline } from '../markdown.js';
 import { eseguiPassi, calcola, riempi } from '../espressioni.js';
 import { strategie } from './strategie.js';
 import { strumentoAccetta } from './strumento-accetta.js';
 
-export function vista(main, [id, parte = 'scheda']) {
+const LINGUETTE = [['panoramica', 'Panoramica'], ['strategie', 'Strategie'], ['calcolatori', 'Calcolatori'], ['accettare', 'Accettare un voto'], ['storico', 'Storico']];
+
+export function vista(main, [id, parte = 'panoramica']) {
   const ins = M.insegnamento(id);
   if (!ins) { main.innerHTML = `<p class="vuoto">Corso non trovato. <a href="#/corsi">Torna ai corsi</a></p>`; return; }
+  if (parte === 'scheda' || parte === 'appelli') parte = 'panoramica'; // vecchi indirizzi
   const C = M.carrieraAttuale();
   const esame = C.esami.find(e => e.id === id) || C.esami.find(e => e.moduli.some(m => m.id === id));
   const modulo = esame?.moduli.find(m => m.id === id);
   const padre = ins.modulo_di ? M.insegnamento(ins.modulo_di) : null;
   const regole = dati.json(ins.regole) || {};
   const ids = [id, ...(esame?.id === id ? esame.moduli.map(m => m.id) : [])];
+  const testo = dati.file(ins.scheda);
+  const meta = testo ? intestazione(testo) : {};
+  const docente = meta.docente || ins.docenti;
 
-  const linguette = [
-    ['scheda', 'Scheda'],
-    ...(regole.prove?.some(p => p.tipi_domanda?.length) || ins.tipo === 'integrato' ? [] : []),
-    ['strategie', 'Strategie'],
-    ['calcolatori', 'Calcolatori'],
-    ['accettare', 'Accettare un voto'],
-    ['appelli', 'Appelli'],
-    ['storico', 'Storico'],
-  ];
+  const superato = modulo ? modulo.superato : esame?.stato === 'superato';
   const stato = modulo ? (modulo.superato ? `Modulo superato: ${voto(modulo.voto, modulo.lode)}` : 'Modulo da sostenere')
     : esame?.stato === 'superato' ? (esame.conVoto ? `Superato con ${voto(esame.voto, esame.lode)}` : 'Idoneità ottenuta') : esame?.stato === 'in_corso' ? 'In corso' : 'Da sostenere';
+  const votoGrande = modulo ? (modulo.superato ? votoBreve(modulo.voto, modulo.lode) : '') : superato ? (esame.conVoto ? votoBreve(esame.voto, esame.lode) : '✓') : '';
 
   main.innerHTML = `
   <header class="titolo-pagina">
     <span class="briciole"><a href="#/corsi">Corsi</a>${padre ? ` › <a href="#/corso/${esc(padre.id)}">${esc(padre.nome)}</a>` : ''}</span>
-    <div class="titolo-riga"><h1>${esc(ins.nome)}</h1>${esame?.stato === 'superato' && !modulo ? `<span class="voto num" style="font-size:2rem;color:var(--verde)">${esame.conVoto ? voto(esame.voto, esame.lode) : 'idoneo'}</span>` : ''}</div>
-    <span class="sotto">${[`${num(numero(ins.cfu), 0)} CFU`, `${ins.anno}° anno`, ins.semestre === 'annuale' ? 'annuale' : `${ins.semestre}° semestre`, ins.docenti, ins.codice_ateneo ? `codice ${ins.codice_ateneo}` : ''].filter(Boolean).map(esc).join(' · ')}</span>
-    <span>${etichetta(stato, esame?.stato === 'superato' || modulo?.superato ? 'ok' : esame?.stato === 'in_corso' ? 'blu' : '')}</span>
+    <div class="titolo-riga">
+      <div style="display:flex;gap:14px;align-items:center;min-width:0">
+        <span class="distintivo" style="width:48px;height:48px;font-size:1rem">${esc(ins.sigla || ins.nome.slice(0, 2))}</span>
+        <div style="min-width:0"><h1>${esc(ins.nome)}</h1>
+          <span class="sotto grigio">${[`${num(numero(ins.cfu), 0)} CFU`, `${ins.anno}° anno`, ins.semestre === 'annuale' ? 'annuale' : `${ins.semestre}° semestre`, ins.codice_ateneo ? `codice ${ins.codice_ateneo}` : ''].filter(Boolean).map(esc).join(' · ')}</span></div>
+      </div>
+      ${votoGrande ? `<span class="voto num" style="font-family:var(--serif);font-size:2.2rem;font-weight:600;color:var(--verde);line-height:1">${esc(votoGrande)}</span>` : ''}
+    </div>
+    <div class="azioni" style="margin-top:4px">
+      ${etichetta(stato, superato ? 'ok' : esame?.stato === 'in_corso' ? 'blu' : '')}
+      ${docente ? `<span class="piccolo">Docente: <b>${esc(docente)}</b></span>` : ''}
+      ${meta.email ? `<span class="piccolo"><a href="mailto:${esc(meta.email)}">${esc(meta.email)}</a> <button class="btn piccolo secondario" type="button" data-copia="${esc(meta.email)}">Copia</button></span>` : ''}
+      ${meta.moodle ? `<a class="btn piccolo secondario" href="${esc(meta.moodle)}" target="_blank" rel="noopener">Moodle</a>` : ''}
+      ${meta.pagina ? `<a class="btn piccolo secondario" href="${esc(meta.pagina)}" target="_blank" rel="noopener">Pagina del corso</a>` : ''}
+    </div>
   </header>
-  <nav class="linguette" aria-label="Parti del corso">${linguette.map(([p, n]) => `<a href="#/corso/${esc(id)}/${p}" aria-current="${p === parte}">${n}</a>`).join('')}</nav>
+  <nav class="linguette" aria-label="Parti del corso">${LINGUETTE.map(([p, n]) => `<a href="#/corso/${esc(id)}/${p}" aria-current="${p === parte}">${n}</a>`).join('')}</nav>
   <div id="parte" class="sezione"></div>`;
 
+  main.querySelector('[data-copia]')?.addEventListener('click', e => {
+    navigator.clipboard?.writeText(e.currentTarget.dataset.copia).then(() => notifica('Indirizzo copiato.'), () => notifica('Non riesco a copiare: selezionalo a mano.'));
+  });
   const box = main.querySelector('#parte');
-  ({ scheda, strategie: (b) => strategie(b, id, regole), calcolatori, accettare, appelli, storico }[parte] || scheda)(box, { id, ins, esame, modulo, regole, ids });
+  const ctx = { id, ins, esame, modulo, regole, ids, testo, meta };
+  ({ panoramica, strategie: b => strategie(b, id, regole), calcolatori, accettare, storico }[parte] || panoramica)(box, ctx);
 }
 
-function scheda(box, { id, ins, esame, regole }) {
-  const testo = dati.file(ins.scheda);
-  const meta = testo ? intestazione(testo) : {};
-  let integrato = '';
-  if (esame?.id === id && esame.moduli.length) {
-    const r = regole.integrato || {};
-    integrato = `<section class="foglio"><h2>Moduli</h2>
-      <table><thead><tr><th>Modulo</th><th class="dx">CFU</th><th class="dx">Voto</th><th>Data</th></tr></thead><tbody>
-      ${esame.moduli.map(m => `<tr class="cliccabile" onclick="location.hash='#/corso/${esc(m.id)}'"><td><a href="#/corso/${esc(m.id)}">${esc(m.nome)}</a></td><td class="dx num">${m.cfu}</td><td class="dx num">${m.superato ? voto(m.voto, m.lode) : '—'}</td><td>${m.data ? esc(dataMedia(m.data)) : ''}</td></tr>`).join('')}
-      </tbody></table>
-      ${r.spiegazione ? `<p class="piccolo">${esc(r.spiegazione)}</p>` : ''}
-      ${esame.calcoloIntegrato ? `<p class="piccolo">Calcolo: (${esame.calcoloIntegrato.passaggi.map(esc).join(' + ')}) ÷ ${esame.cfu} CFU = <b>${num(esame.calcoloIntegrato.media)}</b> → voto <b>${voto(esame.voto, esame.lode)}</b>. ${esame.statoLibretto === 'calcolato' ? 'Non ancora verbalizzato.' : ''}</p>` : ''}
-    </section>`;
+// ---------------------------------------------------------------- panoramica a blocchi
+
+const slug = t => 's-' + t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// Divide la scheda Markdown nelle sezioni "## Titolo".
+function sezioni(testo) {
+  const linee = String(testo || '').replace(/\r\n?/g, '\n').split('\n');
+  if (linee[0] === '---') { const f = linee.indexOf('---', 1); if (f > 0) linee.splice(0, f + 1); }
+  const out = [{ titolo: '', righe: [] }];
+  for (const l of linee) {
+    const m = l.match(/^##\s+(.+?)\s*$/);
+    if (m) out.push({ titolo: m[1], righe: [] });
+    else if (!/^#\s/.test(l)) out.at(-1).righe.push(l);
   }
-  box.innerHTML = `${integrato}
-  ${testo ? `<article class="foglio"><div class="testo-md">${markdown(testo)}</div>
-    <p class="piccolo grigio">Fonte: ${esc(meta.fonte || '—')}${meta.aggiornata_il ? ` · aggiornata il ${esc(meta.aggiornata_il)}` : ''} · file <code>${esc(ins.scheda)}</code></p></article>`
-    : `<div class="riquadro"><p>Non c'è ancora una scheda per questo corso. Passa a Claude le informazioni (programma, modalità d'esame, regole, materiali) con <b>/aggiorna</b>: le riordina in una scheda.</p></div>`}
-  ${regole.prove?.length ? `<section class="foglio"><h2>Struttura delle prove</h2><table><thead><tr><th>Prova</th><th>Durata</th><th class="dx">Massimo</th><th class="dx">Soglia</th></tr></thead><tbody>
-    ${regole.prove.map(p => `<tr><td>${esc(p.nome)}${p.note ? `<div class="piccolo grigio">${esc(p.note)}</div>` : ''}</td><td>${esc(p.durata || '')}</td><td class="dx num">${num(p.massimo)}</td><td class="dx num">${num(p.soglia)}</td></tr>`).join('')}
-    </tbody></table>${regole.parziali?.regola ? `<p class="piccolo"><b>Parziali:</b> ${esc(regole.parziali.regola)}</p>` : ''}</section>` : ''}`;
+  return out.map(s => ({ ...s, corpo: s.righe.join('\n').trim() })).filter(s => s.titolo || s.corpo);
 }
+
+// "In breve": ogni punto "- **valore** spiegazione" diventa una tessera.
+function tessere(corpo) {
+  const punti = corpo.split('\n').filter(l => /^\s*[-*]\s+/.test(l)).map(l => l.replace(/^\s*[-*]\s+/, ''));
+  if (!punti.length) return null;
+  return `<div class="tessere">${punti.map(p => {
+    const m = p.match(/^\*\*(.+?)\*\*\s*[:·—–-]?\s*(.*)$/);
+    return m ? `<div class="tessera"><b>${inline(m[1])}</b><span>${inline(m[2])}</span></div>` : `<div class="tessera"><span>${inline(p)}</span></div>`;
+  }).join('')}</div>`;
+}
+
+const IN_BREVE = /^(in breve|da ricordare|le cose da ricordare)$/i;
+
+function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
+  const S = testo ? sezioni(testo) : [];
+  const breve = S.find(s => IN_BREVE.test(s.titolo));
+  const intro = S.find(s => !s.titolo);
+  const altre = S.filter(s => s.titolo && s !== breve);
+  const appelli = M.appelli().filter(a => ids.includes(a.insegnamento));
+  const prossima = appelli.find(a => !a.passato && a.tipo !== 'tutorato');
+  const integrato = esame?.id === id && esame.moduli.length;
+
+  const indice = [
+    ['s-date', 'Date'],
+    ...(breve ? [['s-in-breve', 'In breve']] : []),
+    ...(integrato ? [['s-moduli', 'Moduli']] : []),
+    ...(regole.prove?.length ? [['s-prove', 'Struttura delle prove']] : []),
+    ...altre.map(s => [slug(s.titolo), s.titolo]),
+  ];
+
+  const blocchi = altre.map(s => {
+    const lungo = s.corpo.length > 900 || /^\|/m.test(s.corpo);
+    return `<section class="foglio ${lungo ? 'largo' : ''}" id="${slug(s.titolo)}"><div class="testa"><h2>${esc(s.titolo)}</h2></div><div class="testo-md">${markdown(s.corpo, { livelloBase: 2 })}</div></section>`;
+  });
+
+  box.innerHTML = `
+  ${indice.length > 1 ? `<nav class="indice" aria-label="Vai alla sezione">${indice.map(([a, n]) => `<a href="#${a}" data-salta="${a}">${esc(n)}</a>`).join('')}</nav>` : ''}
+  ${prossima ? `<div class="evidenza">
+      <span class="occhiello">Prossima prova · ${esc(quando(prossima.data))}</span>
+      <b class="grande">${esc(prossima.nome)}: ${esc(dataMedia(prossima.data))}${orario(prossima) ? ', ore ' + esc(orario(prossima)) : ''}${prossima.aula ? ', ' + esc(prossima.aula) : ''}</b>
+      <span>${prossima.iscrizione ? etichetta(prossima.iscrizione.testo, prossima.iscrizione.tipo) : ''} ${prossima.iscrizione_dove ? `<span class="piccolo">Iscrizione su ${esc(prossima.iscrizione_dove)}${prossima.iscrizione_chiude ? `, entro il ${esc(dataBreve(prossima.iscrizione_chiude))}` : ''}.</span>` : ''}</span>
+    </div>` : ''}
+  ${intro?.corpo ? `<div class="testo-md">${markdown(intro.corpo)}</div>` : ''}
+  ${breve ? `<section class="foglio" id="s-in-breve"><div class="testa"><h2>In breve</h2></div>${tessere(breve.corpo) || `<div class="testo-md">${markdown(breve.corpo)}</div>`}</section>` : ''}
+
+  <div class="blocchi">
+    ${appelli.length ? `<section class="foglio largo" id="s-date">${date(id, appelli)}</section>` : ''}
+    ${integrato ? `<section class="foglio" id="s-moduli">${moduli(esame, regole)}</section>` : ''}
+    ${regole.prove?.length ? `<section class="foglio" id="s-prove">${struttura(regole, id)}</section>` : ''}
+    ${blocchi.join('')}
+    ${appelli.length ? '' : `<section class="foglio" id="s-date">${date(id, appelli)}</section>`}
+  </div>
+  ${testo ? `<p class="piccolo grigio">Scheda: fonte ${esc(meta.fonte || '—')}${meta.aggiornata_il ? ` · aggiornata il ${esc(meta.aggiornata_il)}` : ''} · file <code>${esc(ins.scheda)}</code></p>`
+    : `<div class="riquadro"><p>Non c'è ancora una scheda per questo corso. Passa a Claude con <b>/aggiorna</b> quello che trovi (Moodle, syllabus, programma, libri, regole d'esame): lo riordina in blocchi come questi.</p></div>`}`;
+
+  box.querySelectorAll('[data-salta]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); // il link "#…" cambierebbe pagina: scorro soltanto
+    box.querySelector('#' + a.dataset.salta)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+}
+
+function date(id, lista) {
+  const futuri = lista.filter(a => !a.passato);
+  const passati = lista.filter(a => a.passato).slice(-3);
+  const riga = a => `<tr class="${a.passato ? 'riga-tenue' : ''}">
+    <td class="num" style="white-space:nowrap">${a.passato ? `<s>${esc(dataBreve(a.data))}</s>` : `<b>${esc(dataBreve(a.data))}</b>`}${a.insegnamento !== id ? ` <span class="sigla">${esc(M.siglaIns(a.insegnamento))}</span>` : ''}</td>
+    <td>${esc(a.nome)}${a.tipo === 'tutorato' ? ' <span class="grigio piccolo">(tutorato)</span>' : ''}${a.stato === 'provvisorio' ? ' ' + etichetta('provvisoria', 'att') : ''}</td>
+    <td class="num" style="white-space:nowrap">${esc(orario(a) || '')}</td>
+    <td>${esc(a.aula || '')}</td>
+    <td>${!a.passato && a.iscrizione ? etichetta(a.iscrizione.testo, a.iscrizione.tipo) : ''}${si(a.scelto) && !a.passato ? ' ' + etichetta('scelto', 'blu') : ''}</td>
+    <td class="dx" style="white-space:nowrap">${!a.passato && a.tipo !== 'tutorato' ? `<button class="link" type="button" data-azione="scelto" data-id="${esc(a.id)}" data-valore="${si(a.scelto) ? 'no' : 'sì'}">${si(a.scelto) ? 'togli' : 'scelgo'}</button> · <button class="link" type="button" data-azione="iscritto" data-id="${esc(a.id)}" data-valore="${si(a.iscritto) ? 'no' : 'sì'}">${si(a.iscritto) ? 'non iscritto' : 'iscritto'}</button> · ` : ''}<button class="link" type="button" data-azione="appello" data-id="${esc(a.id)}">modifica</button></td>
+  </tr>`;
+  return `<div class="testa"><h2>Tutte le date</h2><span class="occhiello">${futuri.length} in programma</span><button class="link" type="button" data-azione="appello" data-insegnamento="${esc(id)}">+ aggiungi</button></div>
+    ${lista.length ? `<div class="tabella-scorre"><table><thead><tr><th>Data</th><th>Prova</th><th>Orario</th><th>Aula</th><th>Iscrizione</th><th></th></tr></thead>
+    <tbody>${[...passati, ...futuri].map(riga).join('')}</tbody></table></div>
+    ${futuri[0]?.iscrizione_dove ? `<p class="piccolo grigio" style="margin:0">Iscrizione su ${esc(futuri[0].iscrizione_dove)}. Le date possono cambiare: fa fede la fonte ufficiale.</p>` : ''}`
+    : '<p class="vuoto">Nessuna data in calendario. Quando escono, aggiungile qui o passale a Claude.</p>'}`;
+}
+
+function moduli(esame, regole) {
+  const r = regole.integrato || {};
+  return `<div class="testa"><h2>Moduli</h2></div>
+    <table><thead><tr><th>Modulo</th><th class="dx">CFU</th><th class="dx">Voto</th><th>Data</th></tr></thead><tbody>
+    ${esame.moduli.map(m => `<tr class="cliccabile" onclick="location.hash='#/corso/${esc(m.id)}'"><td><a href="#/corso/${esc(m.id)}">${esc(m.nome)}</a></td><td class="dx num">${m.cfu}</td><td class="dx num">${m.superato ? voto(m.voto, m.lode) : '—'}</td><td>${m.data ? esc(dataMedia(m.data)) : ''}</td></tr>`).join('')}
+    </tbody></table>
+    ${r.spiegazione ? `<p class="piccolo" style="margin:0">${esc(r.spiegazione)}</p>` : ''}
+    ${esame.calcoloIntegrato ? `<p class="piccolo" style="margin:0">Calcolo: (${esame.calcoloIntegrato.passaggi.map(esc).join(' + ')}) ÷ ${esame.cfu} CFU = <b>${num(esame.calcoloIntegrato.media)}</b> → voto <b>${voto(esame.voto, esame.lode)}</b>.${esame.statoLibretto === 'calcolato' ? ' Non ancora verbalizzato.' : ''}</p>` : ''}`;
+}
+
+function struttura(regole, id) {
+  return `<div class="testa"><h2>Struttura delle prove</h2><a href="#/corso/${esc(id)}/strategie">Strategie →</a></div>
+    <table><thead><tr><th>Prova</th><th>Durata</th><th class="dx">Massimo</th><th class="dx">Soglia</th></tr></thead><tbody>
+    ${regole.prove.map(p => `<tr><td>${esc(p.nome)}${p.tipi_domanda?.length ? `<div class="piccolo grigio">${p.tipi_domanda.map(t => `${esc(t.nome)}: ${t.giusta > 0 ? '+' : ''}${num(t.giusta)} / ${num(t.sbagliata)} / ${num(t.vuota ?? 0)}`).join(' · ')}</div>` : ''}${p.note ? `<div class="piccolo grigio">${esc(p.note)}</div>` : ''}</td><td>${esc(p.durata || '')}</td><td class="dx num">${num(p.massimo)}</td><td class="dx num">${num(p.soglia)}</td></tr>`).join('')}
+    </tbody></table>
+    ${regole.parziali?.regola ? `<p class="piccolo" style="margin:0"><b>Parziali:</b> ${esc(regole.parziali.regola)}</p>` : ''}
+    ${regole.rifiuto ? `<p class="piccolo" style="margin:0"><b>Rifiuto del voto:</b> ${regole.rifiuto.consentito === false ? 'non consentito.' : 'consentito.'} ${esc(regole.rifiuto.note || '')}</p>` : ''}`;
+}
+
+// ---------------------------------------------------------------- calcolatori
 
 function calcolatori(box, { regole }) {
   const lista = regole.calcolatori || [];
   if (!lista.length) { box.innerHTML = '<p class="vuoto">Nessun calcolatore per questo corso. Si aggiungono nelle regole del corso (file JSON), anche tramite Claude.</p>'; return; }
-  box.innerHTML = lista.map((c, i) => `<section class="foglio" data-calc="${i}"><h2>${esc(c.titolo)}</h2>${c.descrizione ? `<p class="grigio">${esc(c.descrizione)}</p>` : ''}
+  box.innerHTML = `<div class="blocchi">${lista.map((c, i) => `<section class="foglio" data-calc="${i}"><div class="testa"><h2>${esc(c.titolo)}</h2></div>${c.descrizione ? `<p class="grigio" style="margin:0">${esc(c.descrizione)}</p>` : ''}
     <form class="campi">${c.input.map(inp => `<label class="campo">${esc(inp.etichetta)}<input type="number" name="${esc(inp.var)}" min="${inp.min ?? ''}" max="${inp.max ?? ''}" step="${inp.passo ?? 1}" value="${inp.predefinito ?? ''}"></label>`).join('')}</form>
-    <div data-esito></div></section>`).join('');
+    <div data-esito></div></section>`).join('')}</div>`;
   lista.forEach((c, i) => {
     const sez = box.querySelector(`[data-calc="${i}"]`);
     const aggiorna = () => {
@@ -89,41 +197,29 @@ function calcolatori(box, { regole }) {
   });
 }
 
-function accettare(box, { id, ins, esame, regole }) {
+// ---------------------------------------------------------------- accettare un voto
+
+function accettare(box, { id, ins, esame }) {
   if (ins.valutazione === 'idoneita' || ins.tipo === 'prova_finale') { box.innerHTML = '<p class="vuoto">È un\'idoneità: non c\'è un voto da accettare o rifiutare.</p>'; return; }
   if (ins.tipo === 'integrato') { box.innerHTML = `<p class="vuoto">Il voto si accetta modulo per modulo: ${esame.moduli.map(m => `<a href="#/corso/${esc(m.id)}/accettare">${esc(m.nome)}</a>`).join(', ')}.</p>`; return; }
-  box.innerHTML = `<p class="grigio">Prima di sostenere l'esame: da che voto in su conviene accettare, e perché. Tutti i numeri sono modificabili.</p><div id="strumento" class="sezione"></div>`;
+  box.innerHTML = `<section class="foglio"><div class="testa"><h2>Da che voto conviene accettare</h2></div><p class="grigio" style="margin:0">Prima di sostenere l'esame: la soglia e il ragionamento. Tutti i numeri sono modificabili.</p><div id="strumento" class="sezione"></div></section>`;
   strumentoAccetta(box.querySelector('#strumento'), id, { dopoQuesto: false });
 }
 
-function appelli(box, { id, ids }) {
-  const lista = M.appelli().filter(a => ids.includes(a.insegnamento));
-  const futuri = lista.filter(a => !a.passato), passati = lista.filter(a => a.passato);
-  const riga = a => `<div class="voce-agenda ${a.passato ? 'passata' : ''}">
-    <span></span>
-    <div class="data"><b>${esc(String(+a.data.slice(8)))}</b><small>${esc(dataBreve(a.data).split(' ')[2])} ${esc(a.data.slice(2, 4))}</small></div>
-    <div class="info"><span class="t">${esc(a.nome)}${a.insegnamento !== id ? ` <span class="sigla">${esc(M.siglaIns(a.insegnamento))}</span>` : ''}</span>
-      <span class="m">${esc([dataBreve(a.data), orario(a), a.aula, a.sede, a.passato ? '' : quando(a.data)].filter(Boolean).join(' · '))}</span>
-      <span class="azioni">${a.iscrizione ? etichetta(a.iscrizione.testo, a.iscrizione.tipo) : ''}${a.stato === 'provvisorio' ? etichetta('provvisorio', 'att') : ''}
-        ${!a.passato && a.tipo !== 'tutorato' ? `<button class="btn piccolo secondario" type="button" data-azione="scelto" data-id="${esc(a.id)}" data-valore="${si(a.scelto) ? 'no' : 'sì'}">${si(a.scelto) ? 'Tolgo dai scelti' : 'Lo scelgo'}</button>
-        <button class="btn piccolo secondario" type="button" data-azione="iscritto" data-id="${esc(a.id)}" data-valore="${si(a.iscritto) ? 'no' : 'sì'}">${si(a.iscritto) ? 'Togli «iscritto»' : 'Sono iscritto'}</button>` : ''}
-        <button class="link" type="button" data-azione="appello" data-id="${esc(a.id)}">modifica</button></span>
-    </div></div>`;
-  box.innerHTML = `<div class="azioni"><button class="btn" type="button" data-azione="appello" data-insegnamento="${esc(id)}">Aggiungi un appello</button></div>
-    <section class="foglio"><h2>In programma</h2>${futuri.length ? `<div class="agenda">${futuri.map(riga).join('')}</div>` : '<p class="vuoto">Nessun appello in programma.</p>'}</section>
-    ${passati.length ? `<section class="foglio"><h2>Passati</h2><div class="agenda">${passati.reverse().map(riga).join('')}</div></section>` : ''}`;
-}
+// ---------------------------------------------------------------- storico
 
 function storico(box, { ids }) {
   const prove = dati.tabella('prove').filter(p => ids.includes(p.insegnamento)).sort((a, b) => (a.data < b.data ? 1 : -1));
   const lib = dati.tabella('libretto').filter(l => ids.includes(l.insegnamento));
-  box.innerHTML = `<section class="foglio"><h2>Prove sostenute</h2>
+  box.innerHTML = `<div class="cruscotto">
+    <section class="foglio ${lib.length ? 'c-8' : ''}"><div class="testa"><h2>Prove sostenute</h2><span class="occhiello">${prove.length}</span></div>
     ${prove.length ? `<div class="tabella-scorre"><table><thead><tr><th>Data</th><th>Prova</th><th class="dx">Punteggio</th><th class="dx">Voto</th><th>Esito</th><th>Classe</th></tr></thead><tbody>
     ${prove.map(p => `<tr class="cliccabile" onclick="location.hash='#/prova/${esc(p.id)}'"><td class="num">${esc(dataMedia(p.data))}</td><td><a href="#/prova/${esc(p.id)}">${esc(p.nome)}</a></td>
       <td class="dx num">${p.punteggio ? esc(p.punteggio) + (p.massimo ? '/' + esc(p.massimo) : '') : ''}</td><td class="dx num">${esc(p.voto)}</td>
       <td>${esitoProva(p)}</td><td>${p.classe_file || dati.tabella('classe_statistiche').some(s => s.prova === p.id) ? etichetta('dati della classe', 'blu') : ''}${p.analisi ? ' ' + etichetta('analisi') : ''}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="vuoto">Nessuna prova registrata.</p>'}</section>
-    ${lib.length ? `<section class="foglio"><h2>Nel libretto</h2><table><tbody>${lib.map(l => `<tr><td>${esc(M.nomeIns(l.insegnamento))}</td><td class="dx num">${l.voto ? voto(l.voto, si(l.lode)) : 'idoneo'}</td><td>${esc(dataMedia(l.data))}</td><td>${etichetta(l.stato.replace('_', ' '), l.stato === 'verbalizzato' ? 'ok' : 'att')}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
+    ${lib.length ? `<section class="foglio c-4"><div class="testa"><h2>Nel libretto</h2></div><table><tbody>${lib.map(l => `<tr><td>${esc(M.nomeIns(l.insegnamento))}</td><td class="dx num">${l.voto ? voto(l.voto, si(l.lode)) : 'idoneo'}</td><td>${esc(dataBreve(l.data))}</td><td>${etichetta(l.stato.replace('_', ' '), l.stato === 'verbalizzato' ? 'ok' : 'att')}</td></tr>`).join('')}</tbody></table></section>` : ''}
+  </div>`;
 }
 
 export function esitoProva(p) {
@@ -132,4 +228,4 @@ export function esitoProva(p) {
   if (p.esito === 'superata' && p.voto && !p.decisione) return `<a href="#/decidi/${esc(p.id)}">${etichetta('da decidere', 'att')}</a>`;
   return etichetta({ superata: 'superata', non_superata: 'non superata', ritirato: 'ritirato', assente: 'assente', in_attesa: 'in attesa' }[p.esito] || p.esito, p.esito === 'superata' ? 'ok' : p.esito === 'non_superata' ? 'ko' : '');
 }
-export { votoBreve };
+export { votoBreve, giorniDa };

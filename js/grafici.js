@@ -40,7 +40,8 @@ function attivaSuggerimento(contenitore, svg, trova) {
 
 // Linee nel tempo. punti: [{ x: 'AAAA-MM-GG', etichetta, valori: { chiave: numero } }]
 // serie: [{ chiave, nome, colore: 'var(--serie-1)' }]
-export function lineeTempo(contenitore, punti, serie, { yMin, yMax, altezza = 260, formatoY = v => num(v, 1), descrizione = '' } = {}) {
+export function lineeTempo(contenitore, punti, serie, { yMin, yMax, altezza = 260, larghezza = W, formatoY = v => num(v, 1), descrizione = '' } = {}) {
+  const W = larghezza;
   if (!punti.length) { contenitore.innerHTML = '<p class="vuoto">Ancora nessun dato da mostrare.</p>'; return; }
   const H = altezza, m = { s: 40, d: 130, a: 14, b: 30 };
   const tempi = punti.map(p => new Date(p.x + 'T12:00:00').getTime());
