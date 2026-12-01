@@ -1,6 +1,6 @@
 // Carriera: panoramica (mappa dei tre anni, andamento), simulatore "e se…", voto di laurea.
 
-import { esc, num, voto, votoBreve, dataMedia, percento, etichetta, passaggi, plurale } from '../ui.js';
+import { esc, num, voto, votoBreve, dataMedia, percento, etichetta, passaggi, plurale, primoAvvio } from '../ui.js';
 import * as M from '../modello.js';
 import { andamento, pesi, simula } from '../calcoli/carriera.js';
 import { votoLaurea } from '../calcoli/laurea.js';
@@ -24,6 +24,7 @@ export function vista(main, [sezione = 'panoramica']) {
   <nav class="linguette" aria-label="Parti della carriera">${linguette.map(([id, n]) => `<a href="#/carriera/${id}" aria-current="${id === sezione}">${n}</a>`).join('')}</nav>
   <div id="contenuto" class="sezione"></div>`;
   const c = main.querySelector('#contenuto');
+  if (!M.carrieraAttuale().esami.length) { c.innerHTML = primoAvvio(); return; }
   if (sezione === 'simulatore') simulatore(c);
   else if (sezione === 'laurea') laurea(c);
   else panoramica(c);

@@ -1,6 +1,6 @@
 // Pagina "Oggi": numeri principali, cose da fare, prossimi appuntamenti.
 
-import { esc, num, dataLunga, dataBreve, quando, orario, etichetta, oggi, si } from '../ui.js';
+import { esc, num, dataLunga, dataBreve, quando, orario, etichetta, oggi, si, primoAvvio } from '../ui.js';
 import * as M from '../modello.js';
 
 export function vista(main) {
@@ -12,10 +12,11 @@ export function vista(main) {
 
   main.innerHTML = `
   <header class="titolo-pagina">
-    <span class="occhiello">${esc(p?.nome || 'Il mio percorso')} · ${esc(p?.ateneo || '')}</span>
+    <span class="occhiello">${esc([p?.nome || 'Il mio percorso', p?.ateneo].filter(Boolean).join(' · '))}</span>
     <h1>${esc(dataLunga(oggi()).replace(/^\w/, c => c.toUpperCase()))}</h1>
   </header>
 
+  ${esamiTot ? '' : primoAvvio()}
   <section class="cifre" aria-label="La carriera in breve">
     <div class="cifra"><b class="num">${C.cfuAcquisiti}<small> / ${C.totCfu}</small></b><span>CFU acquisiti${C.cfuDaVerbalizzare ? ` (${C.cfuDaVerbalizzare} da verbalizzare)` : ''}</span></div>
     <div class="cifra"><b class="num">${num(C.mediaPonderata)}</b><span>media ponderata</span></div>
@@ -59,6 +60,7 @@ export function vista(main) {
 
 function inCorso(C) {
   const anni = C.esami.filter(e => e.stato !== 'superato').map(e => e.anno);
+  if (!C.esami.length) return '<p class="vuoto">Il piano di studi è ancora vuoto.</p>';
   if (!anni.length) return '<p class="vuoto">Tutti gli esami del piano risultano superati.</p>';
   const anno = Math.min(...anni);
   const lista = C.esami.filter(e => e.anno === anno);

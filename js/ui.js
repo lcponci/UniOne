@@ -124,3 +124,10 @@ export function passaggi(lista, formatta = v => num(v)) {
     <span class="formula">${p.espressione ? `<code>${esc(p.var ? p.var + ' = ' : '')}${esc(p.espressione)}</code> ` : ''}${p.spiegazione ? esc(p.spiegazione) : ''}${p.errore ? ` <b style="color:var(--rosso)">${esc(p.errore)}</b>` : ''}</span>
     <span class="valore">${formatta(p.valore, p)}</span></li>`).join('')}</ol>`;
 }
+
+// Messaggio per il primo avvio con i dati veri: manca ancora il piano di studi.
+export function primoAvvio() {
+  return `<div class="riquadro"><p><b>Non c'è ancora il piano di studi.</b> È il primo passo: da lì UniOne ricava esami, CFU, medie e requisiti.</p>
+  <p>Apri Claude Code nella cartella (o nel repository) dei dati, scrivi <b>/aggiorna</b> e incolla l'elenco degli esami dal tuo piano di studi o dal libretto di Gestione carriera: Claude ti mostra cosa ha capito e salva solo dopo la tua conferma.</p>
+  <p class="piccolo grigio">Vuoi prima vedere come funziona? In <a href="#/impostazioni">Impostazioni</a> puoi guardare i dati di prova.</p></div>`;
+}
