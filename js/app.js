@@ -18,6 +18,7 @@ import * as requisiti from './viste/requisiti.js';
 import * as riepilogo from './viste/riepilogo.js';
 import * as orario from './viste/orario.js';
 import * as impostazioni from './viste/impostazioni.js';
+import * as guida from './viste/guida.js';
 
 const SEZIONI = [
   { id: 'oggi', nome: 'Oggi', href: '#/', icona: 'oggi' },
@@ -29,6 +30,7 @@ const SEZIONI = [
 const ALTRO = [
   { id: 'requisiti', nome: 'Requisiti e scadenze', dett: 'Propedeuticità, borsa di studio, tasse', href: '#/requisiti', icona: 'requisiti' },
   { id: 'riepilogo', nome: 'Riepilogo di carriera', dett: 'Da stampare o salvare in PDF', href: '#/riepilogo', icona: 'stampa' },
+  { id: 'guida', nome: 'Guida', dett: 'Come si usa e come entrano i dati', href: '#/guida', icona: 'corsi' },
   { id: 'impostazioni', nome: 'Impostazioni e dati', dett: 'Salvataggio, Google Calendar, i tuoi file', href: '#/impostazioni', icona: 'impostazioni' },
 ];
 
@@ -45,6 +47,7 @@ const ROTTE = [
   [/^\/riepilogo$/, riepilogo, 'altro'],
   [/^\/orario$/, orario, 'altro'],
   [/^\/impostazioni$/, impostazioni, 'altro'],
+  [/^\/guida$/, guida, 'altro'],
 ];
 
 const main = document.getElementById('vista');

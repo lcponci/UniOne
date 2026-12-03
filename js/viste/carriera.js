@@ -52,7 +52,7 @@ function panoramica(c) {
   <section class="foglio" aria-labelledby="h-mappa">
     <h2 id="h-mappa">I tre anni <span class="occhiello">larghezza = CFU</span></h2>
     <p class="grigio piccolo">Ogni blocco è un esame, largo quanto i suoi CFU. Toccalo per vedere quanto pesa sulla media.</p>
-    <div class="mappa">${anni.map(a => `
+    <div class="mappa" style="${scalaMappa(perAnno)}">${anni.map(a => `
       <div class="mappa-anno"><span class="occhiello">${a}° anno</span>
         <div class="mappa-riga">${perAnno[a].map(e => blocco(e)).join('')}</div>
       </div>`).join('')}
@@ -100,11 +100,19 @@ function panoramica(c) {
   if (selezionato) mostraDettaglio(c.querySelector('#dettaglio-blocco'), C, P);
 }
 
+// Una colonna della griglia = 1 CFU, uguale per tutti gli anni: la larghezza resta proporzionale anche su schermi stretti
+// (lì un anno va su due righe da metà CFU ciascuna).
+function scalaMappa(perAnno) {
+  const tot = Math.max(1, ...Object.values(perAnno).map(l => l.reduce((s, e) => s + Math.round(e.cfu), 0)));
+  const max = Math.max(1, ...Object.values(perAnno).flat().map(e => Math.round(e.cfu)));
+  return `--cfu-riga:${tot};--cfu-mezza:${Math.max(max, Math.ceil(tot / 2))}`;
+}
+
 function blocco(e, ipotesi = null) {
   const h = ipotesi?.[e.id];
   const classe = `blocco ${e.stato} ${e.conVoto ? '' : 'idoneita'} ${h && e.stato !== 'superato' ? 'ipotetico' : ''}`;
   const v = e.stato === 'superato' ? (e.conVoto ? votoBreve(e.voto, e.lode) : '✓') : h?.voto ? `${votoBreve(h.voto, h.lode)}?` : '';
-  return `<button type="button" class="${classe}" data-id="${esc(e.id)}" aria-pressed="${selezionato === e.id}" style="flex:${e.cfu} 1 0"
+  return `<button type="button" class="${classe}" data-id="${esc(e.id)}" aria-pressed="${selezionato === e.id}" style="--cfu:${Math.max(1, Math.round(e.cfu))}"
     title="${esc(`${e.nome} · ${e.cfu} CFU${v ? ' · ' + v : ''}`)}"><span class="n">${esc(e.cfu <= 3 && e.sigla ? e.sigla : e.nome)}</span><span class="v">${esc(v)}</span><span class="c">${e.cfu} CFU</span></button>`;
 }
 
@@ -177,7 +185,7 @@ function simulatore(c) {
       <h3>Come si arriva alla media</h3>
       <p class="piccolo">Somma di (voto × CFU) = <b class="num">${num(S.lista.reduce((s, e) => s + (e.lode && e.voto >= 30 ? C.lodeVale : e.voto) * e.cfu, 0), 0)}</b>, divisa per <b class="num">${S.cfuConVoto}</b> CFU con voto = <b class="num">${num(S.mediaPonderata, 3)}</b>.</p>
       ${VL ? `<h3>Voto di laurea con queste ipotesi</h3>${passaggi(VL.dettaglio.map(d => ({ ...d, finale: d.var === regola.risultato })))}<p class="piccolo"><a href="#/carriera/laurea">Cambia i punti della prova finale e le altre scelte →</a></p>` : ''}
-      <div class="mappa">${Object.keys(perAnno).sort().map(a => `<div class="mappa-anno"><span class="occhiello">${a}° anno</span><div class="mappa-riga">${perAnno[a].map(e => blocco(e, ipotesi)).join('')}</div></div>`).join('')}</div>
+      <div class="mappa" style="${scalaMappa(perAnno)}">${Object.keys(perAnno).sort().map(a => `<div class="mappa-anno"><span class="occhiello">${a}° anno</span><div class="mappa-riga">${perAnno[a].map(e => blocco(e, ipotesi)).join('')}</div></div>`).join('')}</div>
       <div class="legenda"><span><i class="l-superato"></i>superato</span><span><i style="border:1px dashed var(--blu)"></i>voto ipotetico (con «?»)</span></div>
     </section>
   </div>`;

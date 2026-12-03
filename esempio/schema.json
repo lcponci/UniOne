@@ -197,6 +197,7 @@
     "classe/": "Esiti della classe per una prova: CSV con almeno la colonna «voto» (o «punteggio»); le altre colonne (es. matricola) restano come fornite. Gli originali (PDF, Excel…) in classe/originali/.",
     "analisi/": "Analisi degli esiti della classe, in Markdown.",
     "corsi/": "Schede dei corsi, in Markdown.",
+    "documenti/": "Documenti originali da conservare (syllabus, regolamenti, bandi, avvisi, ricevute), in sottocartelle per insegnamento o tema; il nome inizia con la data (AAAA-MM-GG-descrizione).",
     "regole/": "Regole di calcolo in JSON (voto di laurea, struttura delle prove, punteggi).",
     "auto/": "Dati scaricati automaticamente (es. orario da Kairos). Non modificarli a mano: vengono riscritti."
   }

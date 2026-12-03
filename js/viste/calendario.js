@@ -92,31 +92,57 @@ function agenda(box, lista) {
 
 // ---------------------------------------------------------------- mese
 
+// Festività nazionali (più San Giovanni, patrono di Firenze): { 'AAAA-MM-GG': nome }
+function festivita(anno) {
+  // Pasqua (algoritmo di Meeus/Jones/Butcher)
+  const a = anno % 19, b = Math.floor(anno / 100), c = anno % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mese = Math.floor((h + l - 7 * m + 114) / 31), giorno = ((h + l - 7 * m + 114) % 31) + 1;
+  const pasqua = new Date(anno, mese - 1, giorno), pasquetta = new Date(anno, mese - 1, giorno + 1);
+  const F = { '01-01': 'Capodanno', '01-06': 'Epifania', '04-25': 'Liberazione', '05-01': 'Festa del lavoro', '06-02': 'Festa della Repubblica', '06-24': 'San Giovanni (Firenze)', '08-15': 'Ferragosto', '11-01': 'Ognissanti', '12-08': 'Immacolata', '12-25': 'Natale', '12-26': 'Santo Stefano' };
+  const out = Object.fromEntries(Object.entries(F).map(([md, n]) => [`${anno}-${md}`, n]));
+  out[iso(pasqua)] = 'Pasqua';
+  out[iso(pasquetta)] = 'Pasquetta';
+  return out;
+}
+
+// Mese a blocchetti (stesso stile di «La mia sessione»): un pallino per prova, tag per tutorati e chiusure delle iscrizioni.
 function mese(box, lista) {
   const [a, m] = st.mese.split('-').map(Number);
   const primo = new Date(a, m - 1, 1);
   const inizio = new Date(primo); inizio.setDate(1 - ((primo.getDay() + 6) % 7));
   const sessioni = dati.tabella('sessioni');
+  const feste = { ...festivita(a - 1), ...festivita(a), ...festivita(a + 1) };
   const t = oggi();
   let h = `<div class="azioni" style="justify-content:space-between;margin-bottom:8px">
     <button class="btn secondario piccolo" type="button" data-mese="-1">← ${MESI[(m + 10) % 12]}</button>
     <h2 style="font-size:1.3rem">${MESI[m - 1].replace(/^\w/, c => c.toUpperCase())} ${a}</h2>
     <button class="btn secondario piccolo" type="button" data-mese="1">${MESI[m % 12]} →</button></div>
-    <div class="mese-griglia">${['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'].map(g => `<div class="gs">${g}</div>`).join('')}`;
-  for (let i = 0; i < 42; i++) {
-    const d = new Date(inizio); d.setDate(inizio.getDate() + i);
-    if (i >= 35 && d.getMonth() !== m - 1) break;
-    const s = iso(d);
-    const inSessione = sessioni.find(x => s >= x.inizio && s <= x.fine);
-    const ev = lista.filter(x => x.data === s);
-    const chiusure = lista.filter(x => x.iscrizione_chiude === s && !x.passato && x.iscrizione?.codice !== 'iscritto' && x.iscrizione?.codice !== 'chiusa');
-    h += `<div class="giorno ${d.getMonth() !== m - 1 ? 'fuori' : ''} ${s === t ? 'oggi' : ''} ${inSessione ? 'sessione' : ''}" ${inSessione ? `title="${esc(inSessione.nome)}"` : ''}>
-      <span class="gn">${d.getDate()}</span>
-      ${ev.map(x => `<button type="button" class="ev ${x.tipo} ${si(x.scelto) ? 'scelto' : ''} ${st.selezione.has(x.id) ? 'da-esportare' : ''} ${x.passato ? 'passato' : ''} ${x.stato === 'provvisorio' ? 'provvisorio' : ''}" data-ev="${esc(x.id)}" title="${esc(M.nomeIns(x.insegnamento) + ' · ' + x.nome)}"><b>${esc(M.siglaIns(x.insegnamento))}</b><span>${esc(x.nome)}</span></button>`).join('')}
-      ${chiusure.map(x => `<button type="button" class="ev iscr" data-ev="${esc(x.id)}" title="Ultimo giorno d'iscrizione: ${esc(M.nomeIns(x.insegnamento))}">⏷<span>iscr. ${esc(M.siglaIns(x.insegnamento))}</span></button>`).join('')}
-    </div>`;
+    <div class="sett-griglia mese-blocchi"><div class="sg-testa">${['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'].map(g => `<span>${g}</span>`).join('')}</div>`;
+  for (let w = 0; w < 6; w++) {
+    const lun = new Date(inizio); lun.setDate(inizio.getDate() + w * 7);
+    if (w >= 4 && lun.getMonth() !== m - 1 && lun > primo) break;
+    h += '<div class="sg-riga">';
+    for (let k = 0; k < 7; k++) {
+      const d = new Date(lun); d.setDate(lun.getDate() + k);
+      const s = iso(d);
+      const festa = feste[s];
+      const inSessione = sessioni.find(x => s >= x.inizio && s <= x.fine);
+      const prove = lista.filter(x => x.data === s && x.tipo !== 'tutorato');
+      const tutorati = lista.filter(x => x.data === s && x.tipo === 'tutorato');
+      const chiusure = lista.filter(x => x.iscrizione_chiude === s && !x.passato && x.iscrizione?.codice !== 'iscritto' && x.iscrizione?.codice !== 'chiusa');
+      const molti = prove.length > 2;
+      h += `<div class="sg-giorno ${k >= 5 || festa ? 'festa' : ''} ${d.getMonth() !== m - 1 ? 'fuori' : ''} ${s === t ? 'oggi' : ''} ${inSessione ? 'in-sessione' : ''}" ${inSessione ? `title="${esc(inSessione.nome)}"` : ''}>
+        <span class="sg-n">${d.getDate()}${festa ? ` <small class="sg-festa">${esc(festa)}</small>` : ''}</span>
+        ${prove.length ? `<div class="sg-pallini ${molti ? 'molti' : ''}">${prove.map(x => `<button type="button" class="sg-esame ${si(x.scelto) ? 'scelto' : 'non-scelto'} ${st.selezione.has(x.id) ? 'da-esportare' : ''} ${x.passato ? 'passato' : ''} ${x.stato === 'provvisorio' ? 'provvisorio' : ''}" data-ev="${esc(x.id)}" title="${esc(M.nomeIns(x.insegnamento) + ' · ' + x.nome + (orario(x) ? ' · ' + orario(x) : '') + (si(x.scelto) ? ' · scelto' : ''))}">
+          <span class="pallino">${esc(M.siglaIns(x.insegnamento))}</span>${molti ? '' : `<span class="sg-cfu">${esc(x.tipo === 'appello' ? 'appello' : x.tipo)}</span>`}</button>`).join('')}</div>` : ''}
+        ${tutorati.map(x => `<button type="button" class="sg-tag tutorato ${x.passato ? 'passato' : ''}" data-ev="${esc(x.id)}" title="${esc(M.nomeIns(x.insegnamento) + ' · ' + x.nome)}">tut. ${esc(M.siglaIns(x.insegnamento))}</button>`).join('')}
+        ${chiusure.map(x => `<button type="button" class="sg-tag iscr" data-ev="${esc(x.id)}" title="Ultimo giorno d'iscrizione: ${esc(M.nomeIns(x.insegnamento))}">iscr. ${esc(M.siglaIns(x.insegnamento))}</button>`).join('')}
+      </div>`;
+    }
+    h += '</div>';
   }
-  h += '</div><div class="legenda" style="margin-top:8px"><span><i class="l-sessione"></i>sessione d\'esame</span><span><i class="l-superato"></i>appello scelto</span><span><i class="l-iscr"></i>ultimo giorno d\'iscrizione</span><span><i class="l-esporta"></i>da esportare</span></div>';
+  h += `</div><div class="legenda" style="margin-top:8px"><span><i class="l-superato"></i>appello scelto</span><span><i class="l-ripetuto" style="border-style:solid"></i>altri appelli</span><span><i class="l-esporta"></i>da esportare</span><span><i class="l-iscr"></i>ultimo giorno d'iscrizione</span><span><i class="l-sessione"></i>sessione d'esame</span><span><i style="background:var(--foglio-2)"></i>festivo</span></div>`;
   box.innerHTML = h;
   box.querySelectorAll('[data-mese]').forEach(b => b.onclick = () => {
     const d = new Date(a, m - 1 + Number(b.dataset.mese), 1);
@@ -242,10 +268,7 @@ function sessione(box) {
     <div class="cifra"><span class="etichetta-cifra">Durata</span><b class="num">${span}<small> giorni</small></b><span>dal primo all'ultimo</span></div>
     <div class="cifra accento"><span class="etichetta-cifra">Primo esame</span><b class="num">${giorniDa(scelti[0].data)}<small> giorni</small></b><span>${esc(M.siglaIns(scelti[0].insegnamento))} · ${esc(dataBreve(scelti[0].data))}</span></div>
   </section>
-  <div class="cruscotto">
-    <section class="foglio c-7"><div class="testa"><h2>Giorno per giorno</h2><span class="occhiello">un pallino per esame</span></div>${griglia(righe, STRETTO)}</section>
-    <section class="foglio c-5"><div class="testa"><h2>Il ritmo</h2><span class="occhiello">spazio = giorni</span></div>${ritmo(righe, STRETTO)}</section>
-  </div>
+  <section class="foglio ritmo-foglio"><div class="testa"><h2>Il ritmo</h2><span class="occhiello">lo spazio tra due esami è proporzionale ai giorni</span></div>${ritmo(righe, STRETTO)}</section>
   <details class="piega foglio"><summary>Tabella con tutti i numeri</summary>
     <div class="tabella-scorre"><table>
       <thead><tr><th>Data</th><th>Esame</th><th class="dx">CFU</th><th class="dx">Giorni dal precedente</th><th class="dx">CFU cumulati</th><th>Note</th></tr></thead>
@@ -256,45 +279,6 @@ function sessione(box) {
     <p class="piccolo grigio">Distanze in giorni di calendario. In rosso quelle sotto i ${STRETTO} giorni. Se scegli due appelli dello stesso esame, i CFU contano una volta sola.</p>
   </details>`;
   box.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => dettaglio(b.dataset.ev));
-}
-
-// Calendario a settimane dal primo all'ultimo esame scelto. Le settimane vuote consecutive diventano una riga sola.
-function griglia(righe, STRETTO) {
-  const t = oggi();
-  const primo = dataDa(righe[0].x.data), ultimo = dataDa(righe.at(-1).x.data);
-  const inizio = new Date(primo); inizio.setDate(primo.getDate() - ((primo.getDay() + 6) % 7));
-  const fine = new Date(ultimo); fine.setDate(ultimo.getDate() + (6 - ((ultimo.getDay() + 6) % 7)));
-  const perGiorno = {};
-  for (const r of righe) (perGiorno[r.x.data] ||= []).push(r);
-  // giorni "stretti": tra due esami a meno di STRETTO giorni
-  const stretti = new Set();
-  righe.forEach((r, i) => { if (i && r.gap < STRETTO) { const d = dataDa(righe[i - 1].x.data); for (let k = 0; k <= r.gap; k++) { stretti.add(iso(d)); d.setDate(d.getDate() + 1); } } });
-  const settimane = [];
-  for (const d = new Date(inizio); d <= fine; d.setDate(d.getDate() + 7)) {
-    const giorni = Array.from({ length: 7 }, (_, k) => { const g = new Date(d); g.setDate(d.getDate() + k); return iso(g); });
-    settimane.push({ giorni, vuota: !giorni.some(g => perGiorno[g]) });
-  }
-  let h = `<div class="sett-griglia"><div class="sg-testa">${['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'].map(g => `<span>${g}</span>`).join('')}</div>`;
-  for (let i = 0; i < settimane.length; i++) {
-    const s = settimane[i];
-    if (s.vuota) {
-      let j = i; while (j + 1 < settimane.length && settimane[j + 1].vuota) j++;
-      const n = j - i + 1;
-      h += `<div class="sg-salto">${n === 1 ? 'una settimana' : `${n} settimane`} senza esami <span class="grigio">(${esc(dataBreve(s.giorni[0]))} – ${esc(dataBreve(settimane[j].giorni[6]))})</span></div>`;
-      i = j; continue;
-    }
-    h += `<div class="sg-riga">${s.giorni.map((g, k) => {
-      const ev = perGiorno[g] || [];
-      const gd = dataDa(g);
-      const mese = gd.getDate() === 1 || (i === 0 && k === 0) || (k === 0 && settimane[i - 1]?.vuota) ? MESI[gd.getMonth()].slice(0, 3) : '';
-      return `<div class="sg-giorno ${k >= 5 ? 'festa' : ''} ${g === t ? 'oggi' : ''} ${stretti.has(g) ? 'stretto' : ''} ${ev.length ? 'con-esame' : ''}">
-        <span class="sg-n">${gd.getDate()}${mese ? ` <small>${mese}</small>` : ''}</span>
-        ${ev.map(r => `<button type="button" class="sg-esame ${r.ripetuto ? 'ripetuto' : ''} ${r.conflitto ? 'conflitto' : ''}" data-ev="${esc(r.x.id)}" title="${esc(M.nomeIns(r.x.insegnamento) + ' · ' + r.x.nome + (orario(r.x) ? ' · ' + orario(r.x) : ''))}">
-          <span class="pallino">${esc(M.siglaIns(r.x.insegnamento))}</span><span class="sg-cfu">${r.ripetuto ? '2° tent.' : r.cfu + ' CFU'}</span></button>`).join('')}
-      </div>`;
-    }).join('')}</div>`;
-  }
-  return h + `</div><div class="legenda" style="margin-top:8px"><span><i class="l-superato"></i>esame scelto</span><span><i class="l-ripetuto"></i>secondo tentativo</span><span><i class="l-stretto"></i>meno di ${STRETTO} giorni tra due esami</span></div>`;
 }
 
 // Gli esami uno sotto l'altro, distanziati in proporzione ai giorni che li separano.

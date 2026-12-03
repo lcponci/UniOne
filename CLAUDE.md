@@ -24,4 +24,6 @@ Dashboard universitaria personale. **Qui c'è solo il codice**: i dati veri stan
 - Calendario: «da esportare» (spunta temporanea, solo per Google Calendar/.ics, si azzera uscendo dal Calendario) ≠ «scelto» (salvato: «questo appello lo faccio»). Non confonderli.
 - Home senza medie (scelta dell'utente: stanno solo in Carriera). Carriera = solo voti finali; Archivio = tutte le prove, per corso, con i grafici della classe.
 - Orario delle lezioni: niente pagina a sé (`js/viste/orario.js` fornisce i pezzi): vista «Settimana» del Calendario (solo lezioni) e blocco «Orario» nella scheda del corso.
+- Calendario › Mese = griglia a blocchetti (pallini, festività, sessione); La mia sessione = solo «Il ritmo» (scelta dell'utente). Carriera › i tre anni: griglia a colonne da 1 CFU, proporzionale a ogni larghezza.
+- Guida (`js/viste/guida.js`): testo fisso; **aggiornarla** quando cambia il modo d'uso o d'ingresso dei dati (cartella «UniOne input» su OneDrive + `/aggiorna input`).
 - Icone: si rigenerano da `strumenti/icone.html` (disegno a 512 px ridotto alle altre misure; «maskable» più piccola per Android).
