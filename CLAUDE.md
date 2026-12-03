@@ -12,7 +12,7 @@ Dashboard universitaria personale. **Qui c'è solo il codice**: i dati veri stan
 
 ## Prima di pubblicare
 1. `node strumenti/controlla.mjs` deve dire «Tutto in ordine» (sintassi, elenco offline, versioni, schema, dati di prova, prove dei calcoli).
-2. Se cambia un file dell'app: aumentare la versione in `js/versione.js` **e** `VERSIONE` in `sw.js`; se si aggiunge un file, aggiungerlo a `FILE_APP` in `sw.js`.
+2. Se cambia un file dell'app: aumentare la versione in `js/versione.js` **e** `VERSIONE` in `sw.js`; se si aggiunge un file, aggiungerlo a `FILE_APP` in `sw.js`. Sul dispositivo la versione nuova arriva da sola (`js/aggiornamenti.js`: controllo a ogni ritorno nell'app, ricarica automatica + avviso; tasto «Cerca aggiornamenti» in Impostazioni). Le versioni fino alla 0.6.2 non lo facevano: lì serve chiudere del tutto l'app e riaprirla (anche due volte).
 3. Prova nel browser: `python -m http.server 8765` e `node laboratorio/pilota.mjs <scenario.json>` (Edge senza finestra; `laboratorio/` non va su Git).
    Su `localhost` il service worker è spento; per provare l'offline usare `http://127.0.0.2:8765/`.
 

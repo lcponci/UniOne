@@ -6,6 +6,7 @@ import * as sincro from '../sincro.js';
 import * as gcal from '../calendario/gcal.js';
 import { creaZip, scarica } from '../zip.js';
 import { VERSIONE_APP } from '../versione.js';
+import { cercaAggiornamenti } from '../aggiornamenti.js';
 import { moduloCollega, istruzioniToken, attivaCollega } from './benvenuto.js';
 
 export function vista(main) {
@@ -16,7 +17,7 @@ export function vista(main) {
   const files = dati.elencoFile();
 
   main.innerHTML = `
-  <header class="titolo-pagina"><span class="occhiello">UniOne ${esc(VERSIONE_APP)}</span><h1>Impostazioni e dati</h1></header>
+  <header class="titolo-pagina"><span class="occhiello">UniOne ${esc(VERSIONE_APP)} · <button class="link" type="button" id="cerca-agg">Cerca aggiornamenti</button></span><h1>Impostazioni e dati</h1></header>
 
   <section class="foglio">
     <h2>Quali dati usare</h2>
@@ -90,6 +91,7 @@ export function vista(main) {
   attivaCollega(main);
   main.querySelector('#esci-prova')?.addEventListener('click', () => dati.esciDallaProva());
   main.querySelector('#salva-ora')?.addEventListener('click', () => sincro.sincronizza());
+  main.querySelector('#cerca-agg')?.addEventListener('click', cercaAggiornamenti);
   main.querySelector('#scollega')?.addEventListener('click', async () => {
     if (await conferma('Scollegare questo dispositivo?', `<p>Il token viene tolto da questo dispositivo, insieme alla copia dei dati che serve offline. I dati su GitHub restano intatti.${dati.codaAttuale().length ? ' <b>Attenzione: ci sono modifiche non ancora salvate</b>, andrebbero perse.' : ''}</p>`, { si: 'Scollega', pericolo: true })) {
       sincro.scollega(); dati.dimenticaCopiaReale(); await dati.avvia(); location.hash = '#/';

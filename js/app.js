@@ -4,6 +4,7 @@ import * as dati from './dati.js';
 import * as sincro from './sincro.js';
 import { esc, icona, notifica } from './ui.js';
 import { VERSIONE_APP } from './versione.js';
+import { avviaAggiornamenti } from './aggiornamenti.js';
 import { gestisciAzione } from './azioni.js';
 
 import * as oggi from './viste/oggi.js';
@@ -144,9 +145,7 @@ async function avvio() {
   aggiornaSalvataggio();
   window.addEventListener('hashchange', () => mostra());
   mostra();
-  if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
+  avviaAggiornamenti();
   console.info(`UniOne ${VERSIONE_APP}`);
 }
 

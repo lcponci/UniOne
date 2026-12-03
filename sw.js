@@ -3,7 +3,7 @@
 // I dati di prova (esempio/, solo per lo sviluppo) non vengono copiati in anticipo.
 // Quando si cambia l'app, aumentare VERSIONE (lo controlla strumenti/controlla.mjs).
 
-const VERSIONE = 'unione-0.6.2';
+const VERSIONE = 'unione-0.6.3';
 const FILE_APP = [
   'css/app.css',
   'fonts/sans3.woff2',
@@ -14,6 +14,7 @@ const FILE_APP = [
   'icone/icona-512.png',
   'icone/icona-32.png',
   'icone/icona-maskable-512.png',
+  'js/aggiornamenti.js',
   'js/app.js',
   'js/azioni.js',
   'js/calcoli/accetta.js',
@@ -55,7 +56,8 @@ const FILE_APP = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE_APP)).then(() => self.skipWaiting()));
+  // cache: 'reload' = file presi davvero dalla rete, non dalla memoria del browser (che potrebbe averne una copia vecchia)
+  e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(FILE_APP.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
