@@ -90,13 +90,12 @@ function tessere(corpo) {
 const IN_BREVE = /^(in breve|da ricordare|le cose da ricordare)$/i;
 
 // I pezzi di una scheda Markdown: testo iniziale, «In breve» a tessere, un blocco per ogni "## Titolo".
-// prefisso: tiene distinti gli indirizzi (#…) quando nella stessa pagina ci sono più schede (i moduli).
-function pezziScheda(testo, prefisso = '') {
+function pezziScheda(testo) {
   const S = sezioni(testo);
   const breve = S.find(s => IN_BREVE.test(s.titolo));
   const intro = S.find(s => !s.titolo);
   const altre = S.filter(s => s.titolo && s !== breve);
-  const ancora = t => (prefisso ? prefisso + '-' : '') + slug(t);
+  const ancora = slug;
   return {
     breveAncora: breve ? ancora('In breve') : null,
     indice: altre.map(s => [ancora(s.titolo), s.titolo]),
@@ -118,13 +117,6 @@ function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
   const prossima = appelli.find(a => !a.passato && a.tipo !== 'tutorato');
   const integrato = esame?.id === id && esame.moduli.length;
   const lez = lezioniDi(ids);
-  // un corso integrato senza scheda propria mostra le schede dei suoi moduli
-  const moduliScheda = !testo && integrato ? esame.moduli.map(m => {
-    const r = M.insegnamento(m.id);
-    const t = r?.scheda ? dati.file(r.scheda) : null;
-    return t ? { m, r, t, meta: intestazione(t), regole: dati.json(r.regole) || {}, pezzi: pezziScheda(t, 'm-' + m.id) } : null;
-  }).filter(Boolean) : [];
-  const moduliSenza = moduliScheda.length ? esame.moduli.filter(m => !moduliScheda.some(x => x.m.id === m.id)) : [];
 
   const indice = [
     ['s-date', 'Date'],
@@ -133,16 +125,8 @@ function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
     ...(integrato ? [['s-moduli', 'Moduli']] : []),
     ...(regole.prove?.length ? [['s-prove', 'Struttura delle prove']] : []),
     ...(propria?.indice || []),
-    ...moduliScheda.map(x => ['m-' + x.m.id, x.m.nome]),
   ];
   const blocchi = propria ? [propria.blocchi] : [];
-
-  const schedeModuli = moduliScheda.map(x => `<div class="sezione scheda-modulo" id="m-${esc(x.m.id)}">
-      <div class="sezione-titolo"><h2>${esc(x.m.nome)} <span class="occhiello">scheda del modulo</span></h2><a href="#/corso/${esc(x.m.id)}">Pagina del modulo →</a></div>
-      ${x.pezzi.intro}${x.pezzi.breve}
-      <div class="blocchi">${x.regole.prove?.length ? `<section class="foglio">${struttura(x.regole, x.m.id)}</section>` : ''}${x.pezzi.blocchi}</div>
-      ${fonteScheda(x.meta, x.r.scheda)}
-    </div>`).join('');
 
   box.innerHTML = `
   ${indice.length > 1 ? `<nav class="indice" aria-label="Vai alla sezione">${indice.map(([a, n]) => `<a href="#${a}" data-salta="${a}">${esc(n)}</a>`).join('')}</nav>` : ''}
@@ -161,9 +145,7 @@ function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
     ${blocchi.join('')}
     ${appelli.length ? '' : `<section class="foglio" id="s-date">${date(id, appelli)}</section>`}
   </div>
-  ${schedeModuli}
   ${testo ? fonteScheda(meta, ins.scheda)
-    : moduliScheda.length ? (moduliSenza.length ? `<div class="riquadro"><p>${moduliSenza.map(m => `<b>${esc(m.nome)}</b>`).join(' e ')} non ${moduliSenza.length > 1 ? 'hanno' : 'ha'} ancora una scheda: quando inizia il corso, passa a Claude con <b>/aggiorna</b> quello che trovi.</p></div>` : '')
     : `<div class="riquadro"><p>Non c'è ancora una scheda per questo corso. Passa a Claude con <b>/aggiorna</b> quello che trovi (Moodle, syllabus, programma, libri, regole d'esame): lo riordina in blocchi come questi.</p></div>`}`;
 
   box.querySelectorAll('[data-salta]').forEach(a => a.addEventListener('click', e => {
@@ -190,12 +172,32 @@ function date(id, lista) {
     : '<p class="vuoto">Nessuna data in calendario. Quando escono, aggiungile qui o passale a Claude.</p>'}`;
 }
 
+// I moduli di un corso integrato come mini schede (come nella pagina Corsi): tutta la scheda apre il modulo.
+function schedaModulo(m) {
+  const r = m.riga || {};
+  const lezioni = lezioniDi([m.id]).filter(l => !l.annullata && l.data);
+  const future = lezioni.filter(l => giorniDa(l.data) >= 0);
+  const nonIniziato = lezioni.length && future.length === lezioni.length && giorniDa(future[0].data) > 7;
+  // prima le prove del modulo, poi gli appelli del corso integrato (Gestione carriera li intesta al C.I.)
+  const prossima = M.appelli().find(a => a.insegnamento === m.id && !a.passato && a.tipo !== 'tutorato') || M.appelliRimasti(m.id)[0];
+  let riga, pila = true;
+  if (m.superato) { pila = false; riga = `<span class="occhiello">Voto</span><span class="voto num">${esc(voto(m.voto, m.lode))}</span>`; }
+  else if (nonIniziato) riga = `<span class="occhiello">Lezioni</span><span>da <b>${esc(dataBreve(future[0].data))}</b> <span class="grigio">${esc(quando(future[0].data))}</span></span>`;
+  else if (prossima) riga = `<span class="occhiello">Prossima prova</span><span><b>${esc(dataBreve(prossima.data))}</b> · ${esc(prossima.nome)} <span class="grigio">${esc(quando(prossima.data))}</span></span>`;
+  else if (future.length) riga = `<span class="occhiello">Lezioni</span><span>fino a <b>${esc(dataBreve(future.at(-1).data))}</b></span>`;
+  else riga = `<span class="occhiello">Prossima prova</span><span class="grigio">nessuna data</span>`;
+  const semestre = m.semestre === 'annuale' ? 'annuale' : m.semestre ? `${m.semestre}° sem.` : '';
+  return `<a class="corso ${m.superato ? 'fatto' : ''}" href="#/corso/${esc(m.id)}">
+    <div class="capo"><span class="distintivo">${esc(r.sigla || m.nome.slice(0, 2))}</span>
+      <div><h3>${esc(m.nome)}</h3><span class="meta">${[r.docenti, `${m.cfu} CFU`, semestre].filter(Boolean).map(esc).join(' · ')}</span></div></div>
+    <div class="riga ${pila ? 'pila' : ''}">${riga}</div>
+  </a>`;
+}
+
 function moduli(esame, regole) {
   const r = regole.integrato || {};
-  return `<div class="testa"><h2>Moduli</h2></div>
-    <table><thead><tr><th>Modulo</th><th class="dx">CFU</th><th class="dx">Voto</th><th>Data</th></tr></thead><tbody>
-    ${esame.moduli.map(m => `<tr class="cliccabile" onclick="location.hash='#/corso/${esc(m.id)}'"><td><a href="#/corso/${esc(m.id)}">${esc(m.nome)}</a></td><td class="dx num">${m.cfu}</td><td class="dx num">${m.superato ? voto(m.voto, m.lode) : '—'}</td><td>${m.data ? esc(dataMedia(m.data)) : ''}</td></tr>`).join('')}
-    </tbody></table>
+  return `<div class="testa"><h2>Moduli</h2><span class="occhiello">${esame.moduli.length} · premi per aprire</span></div>
+    <div class="schede-corsi">${esame.moduli.map(schedaModulo).join('')}</div>
     ${r.spiegazione ? `<p class="piccolo" style="margin:0">${esc(r.spiegazione)}</p>` : ''}
     ${esame.calcoloIntegrato ? `<p class="piccolo" style="margin:0">Calcolo: (${esame.calcoloIntegrato.passaggi.map(esc).join(' + ')}) ÷ ${esame.cfu} CFU = <b>${num(esame.calcoloIntegrato.media)}</b> → voto <b>${voto(esame.voto, esame.lode)}</b>.${esame.statoLibretto === 'calcolato' ? ' Non ancora verbalizzato.' : ''}</p>` : ''}`;
 }

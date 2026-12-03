@@ -17,7 +17,7 @@ const SEZIONI = [
 const PAGINE = [
   ['Oggi', '#/', 'Cosa fare adesso (iscrizioni, esiti da segnare, voti da decidere), i prossimi 30 giorni, il percorso diviso per anno e la tessera studente con i tasti Copia.'],
   ['Carriera', '#/carriera', 'Solo i voti finali: medie, i tre anni (ogni blocco è largo quanto i suoi CFU), il simulatore «e se…» e il voto di laurea con tutti i passaggi.'],
-  ['Corsi', '#/corsi', 'La scheda di ogni corso (nei corsi integrati, le schede dei moduli): date, regole d\'esame, orario delle lezioni, strategie per le crocette, calcolatori, «Accettare un voto» e lo storico delle prove.'],
+  ['Corsi', '#/corsi', 'La scheda di ogni corso (nei corsi integrati, i moduli come mini schede da aprire): date, regole d\'esame, orario delle lezioni, strategie per le crocette, calcolatori, «Accettare un voto» e lo storico delle prove.'],
   ['Calendario', '#/calendario', 'Agenda, Mese, Settimana (solo lezioni) e La mia sessione (il ritmo degli esami scelti). Da qui si esporta su Google Calendar.'],
   ['Archivio', '#/archivio', 'Tutte le prove sostenute, anche non superate o rifiutate, divise per corso, con il grafico della classe.'],
   ['Altro', null, 'Requisiti e scadenze (borsa DSU, tasse, propedeuticità: puoi ignorare voci o categorie), Riepilogo da stampare, Impostazioni (collegamento ai dati, Google Calendar, i tuoi file) e questa guida.'],

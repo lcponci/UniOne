@@ -606,12 +606,6 @@ a.or-lezione:hover { border-color: var(--blu); }
 .or-lezione.annullata b, .or-lezione.annullata .or-tipo { color: var(--rosso); }
 .or-testa span.or-oggi { color: var(--blu); }
 .or-giorno.or-oggi { background: var(--blu-chiaro); }
-
-/* schede dei moduli dentro la pagina di un corso integrato */
-.scheda-modulo { margin-top: 10px; }
-.scheda-modulo .sezione-titolo h2 { margin: 0; }
-.scheda-modulo .sezione-titolo h2 .occhiello { margin-left: 8px; }
-
 /* ================================================================ rotella del voto (come la sveglia) */
 .tabella-ruota td { vertical-align: middle; }
 .tabella-ruota td.grande { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; }
