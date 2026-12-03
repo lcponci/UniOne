@@ -32,7 +32,7 @@ export function schedaCorso(e) {
   else riga = `<span class="occhiello">Prossima prova</span><span class="grigio">nessuna data</span>`;
   return `<a class="corso ${superato ? 'fatto' : ''}" href="#/corso/${esc(e.id)}">
     <div class="capo"><span class="distintivo">${esc(e.sigla)}</span>
-      <div><h3>${esc(e.nome)}</h3><span class="meta">${[ins.docenti, `${e.cfu} CFU`, e.semestre === 'annuale' ? 'annuale' : `${e.semestre}° sem.`].filter(Boolean).map(esc).join(' · ')}</span></div></div>
+      <div><h3>${esc(e.nome)}</h3><span class="meta">${[ins.docenti, `${e.cfu} CFU`, e.semestre === 'annuale' ? 'annuale' : e.semestre ? `${e.semestre}° sem.` : ''].filter(Boolean).map(esc).join(' · ')}</span></div></div>
     ${e.moduli.length ? `<span class="meta">Moduli: ${e.moduli.map(m => `${esc(m.nome)}${m.superato ? ' ✓' : ''}`).join(' · ')}</span>` : ''}
     ${e.stato === 'in_corso' ? `<span>${etichetta('in corso: un modulo superato', 'blu')}</span>` : ''}
     <div class="riga ${pila ? 'pila' : ''}">${riga}</div>

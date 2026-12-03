@@ -37,7 +37,7 @@ export function vista(main, [id, parte = 'panoramica']) {
       <div style="display:flex;gap:14px;align-items:center;min-width:0">
         <span class="distintivo" style="width:48px;height:48px;font-size:1rem">${esc(ins.sigla || ins.nome.slice(0, 2))}</span>
         <div style="min-width:0"><h1>${esc(ins.nome)}</h1>
-          <span class="sotto grigio">${[`${num(numero(ins.cfu), 0)} CFU`, `${ins.anno}° anno`, ins.semestre === 'annuale' ? 'annuale' : `${ins.semestre}° semestre`, ins.codice_ateneo ? `codice ${ins.codice_ateneo}` : ''].filter(Boolean).map(esc).join(' · ')}</span></div>
+          <span class="sotto grigio">${[`${num(numero(ins.cfu), 0)} CFU`, `${ins.anno}° anno`, ins.semestre === 'annuale' ? 'annuale' : ins.semestre ? `${ins.semestre}° semestre` : '', ins.codice_ateneo ? `codice ${ins.codice_ateneo}` : ''].filter(Boolean).map(esc).join(' · ')}</span></div>
       </div>
       ${votoGrande ? `<span class="voto num" style="font-family:var(--serif);font-size:2.2rem;font-weight:600;color:var(--verde);line-height:1">${esc(votoGrande)}</span>` : ''}
     </div>

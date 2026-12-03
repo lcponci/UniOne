@@ -82,7 +82,7 @@ function aggiornaFascia() {
   const f = document.getElementById('fascia');
   if (dati.inProva()) {
     const o = dati.oggiProva();
-    f.innerHTML = `<div class="fascia-prova"><b>Dati di prova${dati.varianteProva() === 'vuoto' ? ' · archivio vuoto' : ''}</b> · solo per lo sviluppo, le modifiche restano su questo dispositivo${o ? ` · giorno simulato: ${esc(o.split('-').reverse().join('/'))}` : ''} · <a href="#/impostazioni">impostazioni</a> · <a href="${esc(location.pathname)}#/">esci</a></div>`;
+    f.innerHTML = `<div class="fascia-prova"><b>Dati di prova${{ vuoto: ' · archivio vuoto', locale: ' · cartella locale' }[dati.varianteProva()] || ''}</b> · solo per lo sviluppo, le modifiche restano su questo dispositivo${o ? ` · giorno simulato: ${esc(o.split('-').reverse().join('/'))}` : ''} · <a href="#/impostazioni">impostazioni</a> · <a href="${esc(location.pathname)}#/">esci</a></div>`;
   } else f.innerHTML = '';
 }
 

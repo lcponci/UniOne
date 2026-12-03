@@ -21,7 +21,7 @@ export function vista(main) {
   <section class="foglio">
     <h2>Quali dati usare</h2>
     ${prova ? `
-      <div class="riquadro att"><p><b>Dati di prova${dati.varianteProva() === 'vuoto' ? ' (archivio vuoto)' : ''}</b>: servono solo per provare l'app durante lo sviluppo. Le modifiche restano su questo dispositivo; i tuoi dati veri non vengono toccati.</p></div>
+      <div class="riquadro att"><p><b>Dati di prova${{ vuoto: ' (archivio vuoto)', locale: ' (cartella locale)' }[dati.varianteProva()] || ''}</b>: servono solo per provare l'app durante lo sviluppo. Le modifiche restano su questo dispositivo; i tuoi dati veri non vengono toccati.</p></div>
       <div class="campi">
         <label class="campo">Giorno simulato (per provare avvisi e scadenze)<input type="date" id="oggi-prova" value="${esc(dati.oggiProva() || '')}"></label>
         <button class="btn secondario piccolo" type="button" id="oggi-vero">Torna a oggi</button>
