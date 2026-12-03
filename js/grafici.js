@@ -94,7 +94,8 @@ export function lineeTempo(contenitore, punti, serie, { yMin, yMax, altezza = 26
 }
 
 // Istogramma. classi: [{ da, a, n }]; mio: valore da segnare; soglia: linea verticale (es. 18)
-export function istogramma(contenitore, classi, { mio = null, soglia = null, altezza = 230, etichettaX = 'punteggio', descrizione = '', colore = 'var(--serie-1)' } = {}) {
+export function istogramma(contenitore, classi, { mio = null, soglia = null, altezza = 230, larghezza = W, etichettaX = 'punteggio', descrizione = '', colore = 'var(--serie-1)' } = {}) {
+  const W = larghezza;
   if (!classi.length) { contenitore.innerHTML = '<p class="vuoto">Nessun dato.</p>'; return; }
   const H = altezza, m = { s: 34, d: 12, a: 24, b: 34 };
   const lo = classi[0].da, hi = classi.at(-1).a, maxN = Math.max(...classi.map(c => c.n), 1);

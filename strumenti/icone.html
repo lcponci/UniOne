@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Generatore delle icone di UniOne</title>
+<style>@font-face { font-family: "Source Serif 4"; src: url(../fonts/serif4.woff2) format("woff2"); font-weight: 400 700; }</style>
+<body>
+<script>
+// Disegna l'icona di UniOne a 512 px e la riduce alle altre misure, così sono tutte identiche e centrate.
+// Uso: aprire questa pagina dal server locale ed eseguire genera(); restituisce { "icona-180.png": dataURL, ... }.
+// "maskable" (Android) ha il disegno più piccolo: Android ritaglia l'icona a cerchio o goccia e taglierebbe i bordi.
+function disegna(ctx, scala) {
+  const S = 512;
+  ctx.fillStyle = '#1f3a5f';
+  ctx.fillRect(0, 0, S, S);
+  ctx.save();
+  ctx.translate(S / 2, S / 2);
+  ctx.scale(scala, scala);
+  ctx.fillStyle = '#fffdf8';
+  ctx.font = '600 300px "Source Serif 4"';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  // la U (alta circa 0,66 em) centrata nel blocco U + filetti
+  const m = ctx.measureText('U');
+  const alto = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  const blocco = alto + 60 + 34; // U, spazio, due filetti
+  const y0 = -blocco / 2;
+  ctx.fillText('U', 0, y0 + m.actualBoundingBoxAscent);
+  ctx.fillStyle = '#c9a54a';
+  const yf = y0 + alto + 60;
+  ctx.fillRect(-134, yf, 268, 13);
+  ctx.fillRect(-134, yf + 26, 268, 5);
+  ctx.restore();
+}
+async function genera() {
+  await document.fonts.load('600 300px "Source Serif 4"');
+  const base = (scala) => { const c = document.createElement('canvas'); c.width = c.height = 512; disegna(c.getContext('2d'), scala); return c; };
+  const riduci = (src, n) => {
+    const c = document.createElement('canvas'); c.width = c.height = n;
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, n, n); return c.toDataURL('image/png');
+  };
+  const piena = base(1), maschera = base(0.78);
+  return {
+    'icona-512.png': piena.toDataURL('image/png'),
+    'icona-192.png': riduci(piena, 192),
+    'icona-180.png': riduci(piena, 180),
+    'icona-32.png': riduci(piena, 32),
+    'icona-maskable-512.png': maschera.toDataURL('image/png'),
+  };
+}
+</script>

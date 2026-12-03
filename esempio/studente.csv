@@ -1,0 +1,9 @@
+﻿id;etichetta;valore;tipo;ordine;note;fonte;inserito_il;modificato_il
+nome;Studente;Studente di Prova;dato;1;;Dati inventati (prova);2026-12-01;
+matricola;Matricola;7123456;dato;2;;Dati inventati (prova);2026-12-01;
+email;Email istituzionale;studente.prova@stud.universita-di-prova.example;dato;3;;Dati inventati (prova);2026-12-01;
+codice_fiscale;Codice fiscale;PRVSTD05A01D612X;dato;4;Inventato;Dati inventati (prova);2026-12-01;
+link-carriera;Gestione carriera;https://example.org/carriera;link;10;;Dati inventati (prova);2026-12-01;
+link-moodle;Moodle;https://example.org/moodle;link;11;;Dati inventati (prova);2026-12-01;
+link-kairos;Kairos;https://example.org/kairos;link;12;;Dati inventati (prova);2026-12-01;
+link-posta;Posta;https://example.org/posta;link;13;;Dati inventati (prova);2026-12-01;

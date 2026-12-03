@@ -29,7 +29,6 @@ const SEZIONI = [
 const ALTRO = [
   { id: 'requisiti', nome: 'Requisiti e scadenze', dett: 'Propedeuticità, borsa di studio, tasse', href: '#/requisiti', icona: 'requisiti' },
   { id: 'riepilogo', nome: 'Riepilogo di carriera', dett: 'Da stampare o salvare in PDF', href: '#/riepilogo', icona: 'stampa' },
-  { id: 'orario', nome: 'Orario delle lezioni', dett: 'Dalla pagina pubblica di Kairos', href: '#/orario', icona: 'orario' },
   { id: 'impostazioni', nome: 'Impostazioni e dati', dett: 'Salvataggio, Google Calendar, i tuoi file', href: '#/impostazioni', icona: 'impostazioni' },
 ];
 

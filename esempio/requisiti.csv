@@ -1,13 +1,13 @@
-﻿id;percorso;tipo;titolo;insegnamento;richiede;cfu_minimi;entro;ambito;solo_integrati_completi;note;fonte;inserito_il;modificato_il
-p-an2;L-triennale;propedeuticita;Analisi II dopo Analisi I;an2;an1;;;;no;;Dati inventati (prova);2026-12-01;
-p-fis2;L-triennale;propedeuticita;Fisica II dopo Fisica I e Analisi I;fis2;fis1,an1;;;;no;;Dati inventati (prova);2026-12-01;
-p-ele;L-triennale;propedeuticita;Elettrotecnica dopo Fisica I;ele;fis1;;;;no;;Dati inventati (prova);2026-12-01;
-p-seg;L-triennale;propedeuticita;Segnali dopo Analisi II;seg;an2;;;;no;;Dati inventati (prova);2026-12-01;
-p-elb;L-triennale;propedeuticita;Elettronica dopo Elettrotecnica;elb;ele;;;;no;;Dati inventati (prova);2026-12-01;
-p-aut;L-triennale;propedeuticita;Automatica dopo Segnali e Analisi II;aut;seg,an2;;;;no;;Dati inventati (prova);2026-12-01;
-p-bimm;L-triennale;propedeuticita;Bioimmagini dopo Segnali;bimm;seg;;;;no;;Dati inventati (prova);2026-12-01;
-p-strum;L-triennale;propedeuticita;Strumentazione dopo Elettronica;strum;elb;;;;no;;Dati inventati (prova);2026-12-01;
-dsu-2;L-triennale;cfu_minimi;Borsa DSU per il 2° anno;;;35;2026-08-10;Borsa DSU;sì;;Dati inventati (prova);2026-12-01;
-dsu-3;L-triennale;cfu_minimi;Borsa DSU per il 3° anno;;;80;2027-08-10;Borsa DSU;sì;Numeri inventati: quelli veri sono nel bando di ogni anno;Dati inventati (prova);2026-12-01;
-tasse-rid;L-triennale;cfu_minimi;Riduzione delle tasse 2027/28;;;100;2027-09-30;Riduzione tasse;no;;Dati inventati (prova);2026-12-01;
-sb-3;L-triennale;sbarramento;Iscrizione al 3° anno;;;60;2027-09-30;Iscrizione al 3° anno;no;;Dati inventati (prova);2026-12-01;
+﻿id;percorso;tipo;titolo;categoria;insegnamento;richiede;cfu_minimi;entro;ambito;solo_integrati_completi;note;ignorato;fonte;inserito_il;modificato_il
+p-an2;L-triennale;propedeuticita;Analisi II dopo Analisi I;propedeuticita;an2;an1;;;;no;;no;Dati inventati (prova);2026-12-01;
+p-fis2;L-triennale;propedeuticita;Fisica II dopo Fisica I e Analisi I;propedeuticita;fis2;fis1,an1;;;;no;;no;Dati inventati (prova);2026-12-01;
+p-ele;L-triennale;propedeuticita;Elettrotecnica dopo Fisica I;propedeuticita;ele;fis1;;;;no;;no;Dati inventati (prova);2026-12-01;
+p-seg;L-triennale;propedeuticita;Segnali dopo Analisi II;propedeuticita;seg;an2;;;;no;;no;Dati inventati (prova);2026-12-01;
+p-elb;L-triennale;propedeuticita;Elettronica dopo Elettrotecnica;propedeuticita;elb;ele;;;;no;;no;Dati inventati (prova);2026-12-01;
+p-aut;L-triennale;propedeuticita;Automatica dopo Segnali e Analisi II;propedeuticita;aut;seg,an2;;;;no;;no;Dati inventati (prova);2026-12-01;
+p-bimm;L-triennale;propedeuticita;Bioimmagini dopo Segnali;propedeuticita;bimm;seg;;;;no;;no;Dati inventati (prova);2026-12-01;
+p-strum;L-triennale;propedeuticita;Strumentazione dopo Elettronica;propedeuticita;strum;elb;;;;no;;no;Dati inventati (prova);2026-12-01;
+dsu-2;L-triennale;cfu_minimi;Borsa DSU per il 2° anno;dsu;;;35;2026-08-10;Borsa DSU;sì;;no;Dati inventati (prova);2026-12-01;
+dsu-3;L-triennale;cfu_minimi;Borsa DSU per il 3° anno;dsu;;;80;2027-08-10;Borsa DSU;sì;Numeri inventati: quelli veri sono nel bando di ogni anno;no;Dati inventati (prova);2026-12-01;
+tasse-rid;L-triennale;cfu_minimi;Riduzione delle tasse 2027/28;tasse;;;100;2027-09-30;Riduzione tasse;no;;no;Dati inventati (prova);2026-12-01;
+sb-3;L-triennale;sbarramento;Iscrizione al 3° anno;iscrizione;;;60;2027-09-30;Iscrizione al 3° anno;no;;no;Dati inventati (prova);2026-12-01;

@@ -7,6 +7,7 @@ import { markdown, intestazione, inline } from '../markdown.js';
 import { eseguiPassi, calcola, riempi } from '../espressioni.js';
 import { strategie } from './strategie.js';
 import { strumentoAccetta } from './strumento-accetta.js';
+import { lezioniDi, notaAggiornato } from './orario.js';
 
 const LINGUETTE = [['panoramica', 'Panoramica'], ['strategie', 'Strategie'], ['calcolatori', 'Calcolatori'], ['accettare', 'Accettare un voto'], ['storico', 'Storico']];
 
@@ -96,10 +97,12 @@ function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
   const appelli = M.appelli().filter(a => ids.includes(a.insegnamento));
   const prossima = appelli.find(a => !a.passato && a.tipo !== 'tutorato');
   const integrato = esame?.id === id && esame.moduli.length;
+  const lez = lezioniDi(ids);
 
   const indice = [
     ['s-date', 'Date'],
     ...(breve ? [['s-in-breve', 'In breve']] : []),
+    ...(lez.length ? [['s-orario', 'Orario']] : []),
     ...(integrato ? [['s-moduli', 'Moduli']] : []),
     ...(regole.prove?.length ? [['s-prove', 'Struttura delle prove']] : []),
     ...altre.map(s => [slug(s.titolo), s.titolo]),
@@ -122,6 +125,7 @@ function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
 
   <div class="blocchi">
     ${appelli.length ? `<section class="foglio largo" id="s-date">${date(id, appelli)}</section>` : ''}
+    ${lez.length ? `<section class="foglio" id="s-orario">${orarioCorso(lez, ids.length > 1)}</section>` : ''}
     ${integrato ? `<section class="foglio" id="s-moduli">${moduli(esame, regole)}</section>` : ''}
     ${regole.prove?.length ? `<section class="foglio" id="s-prove">${struttura(regole, id)}</section>` : ''}
     ${blocchi.join('')}
@@ -147,11 +151,20 @@ function date(id, lista) {
     <td>${!a.passato && a.iscrizione ? etichetta(a.iscrizione.testo, a.iscrizione.tipo) : ''}${si(a.scelto) && !a.passato ? ' ' + etichetta('scelto', 'blu') : ''}</td>
     <td class="dx" style="white-space:nowrap">${!a.passato && a.tipo !== 'tutorato' ? `<button class="link" type="button" data-azione="scelto" data-id="${esc(a.id)}" data-valore="${si(a.scelto) ? 'no' : 'sì'}">${si(a.scelto) ? 'togli' : 'scelgo'}</button> · <button class="link" type="button" data-azione="iscritto" data-id="${esc(a.id)}" data-valore="${si(a.iscritto) ? 'no' : 'sì'}">${si(a.iscritto) ? 'non iscritto' : 'iscritto'}</button> · ` : ''}<button class="link" type="button" data-azione="appello" data-id="${esc(a.id)}">modifica</button></td>
   </tr>`;
-  return `<div class="testa"><h2>Tutte le date</h2><span class="occhiello">${futuri.length} in programma</span><button class="link" type="button" data-azione="appello" data-insegnamento="${esc(id)}">+ aggiungi</button></div>
+  return `<div class="testa"><h2>Tutte le date</h2><span class="occhiello">${futuri.length} in programma</span><button class="link" type="button" data-azione="appelli" data-insegnamento="${esc(id)}">+ aggiungi date</button></div>
     ${lista.length ? `<div class="tabella-scorre"><table><thead><tr><th>Data</th><th>Prova</th><th>Orario</th><th>Aula</th><th>Iscrizione</th><th></th></tr></thead>
     <tbody>${[...passati, ...futuri].map(riga).join('')}</tbody></table></div>
     ${futuri[0]?.iscrizione_dove ? `<p class="piccolo grigio" style="margin:0">Iscrizione su ${esc(futuri[0].iscrizione_dove)}. Le date possono cambiare: fa fede la fonte ufficiale.</p>` : ''}`
     : '<p class="vuoto">Nessuna data in calendario. Quando escono, aggiungile qui o passale a Claude.</p>'}`;
+}
+
+// Le lezioni del corso, giorno per giorno (dall'orario di Kairos).
+const ORDINE_GIORNI = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+function orarioCorso(lez, conSigla) {
+  const L = [...lez].sort((a, b) => ORDINE_GIORNI.indexOf(a.giorno) - ORDINE_GIORNI.indexOf(b.giorno) || (a.ora_inizio < b.ora_inizio ? -1 : 1));
+  return `<div class="testa"><h2>Orario delle lezioni</h2><a href="#/calendario/settimana">Settimana →</a></div>
+    <table><tbody>${L.map(l => `<tr><td style="width:7em"><b>${esc(l.giorno.replace(/^\w/, c => c.toUpperCase()))}</b></td><td class="num" style="white-space:nowrap">${esc(l.ora_inizio)}–${esc(l.ora_fine || '')}</td><td>${esc(l.aula || '')}</td>${conSigla ? `<td><span class="sigla">${esc(l.sigla)}</span></td>` : ''}</tr>`).join('')}</tbody></table>
+    ${notaAggiornato()}`;
 }
 
 function moduli(esame, regole) {

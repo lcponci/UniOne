@@ -146,10 +146,11 @@
         { "nome": "id", "tipo": "id", "obbligatorio": true },
         { "nome": "percorso", "tipo": "rif", "tabella": "percorsi" },
         { "nome": "titolo", "tipo": "testo", "obbligatorio": true },
-        { "nome": "categoria", "tipo": "scelta", "valori": ["tasse", "piano_studi", "tirocinio", "tesi", "dsu", "iscrizione", "altro"], "obbligatorio": true },
+        { "nome": "categoria", "tipo": "scelta", "valori": ["tasse", "piano_studi", "tirocinio", "tesi", "dsu", "iscrizione", "propedeuticita", "altro"], "obbligatorio": true },
         { "nome": "data", "tipo": "data", "obbligatorio": true },
         { "nome": "avviso_giorni", "tipo": "intero", "descrizione": "Quanti giorni prima avvisare (predefinito 14)." },
         { "nome": "fatto", "tipo": "sino" },
+        { "nome": "ignorato", "tipo": "sino", "descrizione": "sì = non mi riguarda (es. una rata che non pago): l'app non avvisa più." },
         { "nome": "link", "tipo": "testo" },
         { "nome": "note", "tipo": "testo" }
       ]
@@ -161,12 +162,33 @@
         { "nome": "percorso", "tipo": "rif", "tabella": "percorsi" },
         { "nome": "tipo", "tipo": "scelta", "valori": ["propedeuticita", "sbarramento", "cfu_minimi"], "obbligatorio": true, "descrizione": "propedeuticita: per sostenere «insegnamento» servono gli esami in «richiede». sbarramento/cfu_minimi: servono «cfu_minimi» CFU entro «entro»." },
         { "nome": "titolo", "tipo": "testo", "obbligatorio": true },
+        { "nome": "categoria", "tipo": "scelta", "valori": ["tasse", "dsu", "iscrizione", "piano_studi", "tirocinio", "tesi", "propedeuticita", "altro"], "descrizione": "Argomento, per poter ignorare tutta una categoria (es. dsu). Vuoto: propedeuticità → «propedeuticita», altrimenti «altro»." },
         { "nome": "insegnamento", "tipo": "rif", "tabella": "piano" },
         { "nome": "richiede", "tipo": "lista", "tabella": "piano" },
         { "nome": "cfu_minimi", "tipo": "numero" },
         { "nome": "entro", "tipo": "data" },
         { "nome": "ambito", "tipo": "testo", "descrizione": "Es. «Borsa DSU», «Riduzione tasse», «Iscrizione al 3° anno»." },
         { "nome": "solo_integrati_completi", "tipo": "sino", "descrizione": "sì = i CFU di un esame integrato contano solo quando tutti i moduli sono superati." },
+        { "nome": "note", "tipo": "testo" },
+        { "nome": "ignorato", "tipo": "sino", "descrizione": "sì = non mi interessa: l'app lo mette tra gli ignorati e non avvisa più." }
+      ]
+    },
+    "studente": {
+      "descrizione": "La tessera studente: dati da avere sempre a portata di mano (matricola, email, codice fiscale) e i link ai siti più usati.",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true, "descrizione": "Es. matricola, email, codice_fiscale, link-moodle." },
+        { "nome": "etichetta", "tipo": "testo", "obbligatorio": true, "descrizione": "Il nome mostrato (es. «Matricola»)." },
+        { "nome": "valore", "tipo": "testo", "obbligatorio": true, "descrizione": "Il dato, oppure l'indirizzo del sito se tipo = link." },
+        { "nome": "tipo", "tipo": "scelta", "valori": ["dato", "link"], "obbligatorio": true, "descrizione": "dato = si copia con un tocco; link = pulsante che apre il sito." },
+        { "nome": "ordine", "tipo": "intero", "descrizione": "Posizione nella tessera (più basso = prima)." },
+        { "nome": "note", "tipo": "testo" }
+      ]
+    },
+    "preferenze": {
+      "descrizione": "Scelte che valgono su tutti i dispositivi (es. categorie di requisiti e scadenze da ignorare).",
+      "colonne": [
+        { "nome": "id", "tipo": "id", "obbligatorio": true, "descrizione": "Nome della preferenza (es. ignora_categorie)." },
+        { "nome": "valore", "tipo": "testo", "descrizione": "Il valore (per ignora_categorie: categorie separate da virgola, es. dsu,tasse)." },
         { "nome": "note", "tipo": "testo" }
       ]
     }

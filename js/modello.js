@@ -4,7 +4,7 @@
 import * as dati from './dati.js';
 import { carriera } from './calcoli/carriera.js';
 import { numero, si } from './csv.js';
-import { oggi, giorniDa, piuGiorni } from './ui.js';
+import { oggi, giorniDa, piuGiorni, annoAccademico } from './ui.js';
 
 export function percorso() {
   const p = dati.tabella('percorsi');
@@ -72,6 +72,42 @@ export function votiDaDecidere() {
   return dati.tabella('prove').filter(p => p.esito === 'superata' && !p.decisione && numero(p.voto) != null && !dati.tabella('libretto').some(l => l.prova === p.id));
 }
 
+// ---------------------------------------------------------------- cose ignorate (requisiti e scadenze che non interessano)
+
+export const NOMI_CATEGORIE = { tasse: 'Tasse', dsu: 'Borsa DSU', iscrizione: 'Iscrizione e sbarramenti', piano_studi: 'Piano di studi', tirocinio: 'Tirocinio', tesi: 'Tesi', propedeuticita: 'Propedeuticità', altro: 'Altro' };
+export const categoriaDi = r => r.categoria || (r.tipo === 'propedeuticita' ? 'propedeuticita' : 'altro');
+export const categorieIgnorate = () => new Set(String(dati.riga('preferenze', 'ignora_categorie')?.valore || '').split(',').map(x => x.trim()).filter(Boolean));
+// Ignorato: la voce stessa (colonna «ignorato») oppure tutta la sua categoria.
+export const ignorato = r => si(r.ignorato) || categorieIgnorate().has(categoriaDi(r));
+
+// ---------------------------------------------------------------- CFU ed esami per anno
+
+// Per anno del piano (1°, 2°, 3°): CFU ed esami superati su quelli previsti.
+// Come il totale di Carriera: un esame integrato conta quando è superato per intero (i moduli già fatti sono in «moduliFatti»).
+export function perAnno() {
+  const C = carrieraAttuale();
+  const anni = [...new Set(C.esami.map(e => e.anno))].sort();
+  return anni.map(anno => {
+    const lista = C.esami.filter(e => e.anno === anno);
+    const cfuTot = lista.reduce((s, e) => s + e.cfu, 0);
+    const cfuFatti = lista.filter(e => e.stato === 'superato').reduce((s, e) => s + e.cfu, 0);
+    const moduliFatti = lista.filter(e => e.stato !== 'superato').reduce((s, e) => s + e.moduli.filter(m => m.superato).reduce((t, m) => t + m.cfu, 0), 0);
+    return { anno, cfuTot, cfuFatti, moduliFatti, esamiTot: lista.length, esamiFatti: lista.filter(e => e.stato === 'superato').length };
+  });
+}
+
+// CFU acquisiti nell'anno accademico di una data (criterio di borsa DSU e tasse).
+export function cfuNellAnnoAccademico(data = oggi()) {
+  const aa = annoAccademico(data);
+  const C = carrieraAttuale();
+  let cfu = 0;
+  for (const e of C.esami) {
+    if (e.moduli.length) { for (const m of e.moduli) if (m.superato && m.data && annoAccademico(m.data) === aa) cfu += m.cfu; }
+    else if (e.stato === 'superato' && e.data && annoAccademico(e.data) === aa) cfu += e.cfu;
+  }
+  return { aa, cfu };
+}
+
 // ---------------------------------------------------------------- requisiti
 
 // CFU validi a una certa data. integratiCompleti: i CFU degli integrati contano solo se tutti i moduli sono superati.
@@ -109,7 +145,7 @@ export function statoRequisiti() {
         const prima = mancano.map(x => scelti.find(a => a.insegnamento === x && a.data < primo.data)).filter(Boolean);
         conflitto = { appello: primo, mancanoPrima: mancano.filter(x => !scelti.some(a => a.insegnamento === x && a.data < primo.data)), coperti: prima };
       }
-      out.push({ r, tipo: 'propedeuticita', richiesti, mancano, sostenuto, conflitto, livello: sostenuto ? 'ok' : mancano.length ? (conflitto && conflitto.mancanoPrima.length ? 'rischio' : 'bloccato') : 'ok' });
+      out.push({ r, ignorato: ignorato(r), tipo: 'propedeuticita', richiesti, mancano, sostenuto, conflitto, livello: sostenuto ? 'ok' : mancano.length ? (conflitto && conflitto.mancanoPrima.length ? 'rischio' : 'bloccato') : 'ok' });
     } else {
       const minimi = numero(r.cfu_minimi) || 0;
       const entro = r.entro || '9999-12-31';
@@ -135,7 +171,7 @@ export function statoRequisiti() {
       else if (passato) livello = 'mancato';
       else if (ora + potenziali >= minimi) livello = 'possibile';
       else livello = 'rischio';
-      out.push({ r, tipo: r.tipo, minimi, entro: r.entro, giorni: r.entro ? giorniDa(r.entro) : null, ora, potenziali, mancano: Math.max(0, minimi - ora), passato, integratiCompleti: ic, livello });
+      out.push({ r, ignorato: ignorato(r), tipo: r.tipo, minimi, entro: r.entro, giorni: r.entro ? giorniDa(r.entro) : null, ora, potenziali, mancano: Math.max(0, minimi - ora), passato, integratiCompleti: ic, livello });
     }
   }
   return out;
@@ -165,13 +201,13 @@ export function avvisi() {
   }
   // scadenze
   for (const s of dati.tabella('scadenze')) {
-    if (si(s.fatto)) continue;
+    if (si(s.fatto) || ignorato(s)) continue;
     const g = giorniDa(s.data), avviso = numero(s.avviso_giorni) ?? 14;
     if (g < 0 && g >= -30) out.push({ ordine: 1, livello: 'urgente', segno: '!', titolo: `Scaduta: ${s.titolo}`, dett: `Era il ${dataCorta(s.data)}.`, azioni: [{ testo: 'Fatto', azione: 'scadenza', id: s.id }] });
     else if (g >= 0 && g <= avviso) out.push({ ordine: g <= 3 ? 1 : 4, livello: g <= 3 ? 'urgente' : 'attenzione', segno: '€', titolo: s.titolo, dett: `Scade ${g === 0 ? 'oggi' : g === 1 ? 'domani' : 'tra ' + g + ' giorni'} (${dataCorta(s.data)}).`, azioni: [{ testo: 'Fatto', azione: 'scadenza', id: s.id }] });
   }
   // requisiti
-  for (const q of statoRequisiti()) {
+  for (const q of statoRequisiti().filter(q => !q.ignorato)) {
     if (q.tipo !== 'propedeuticita' && (q.livello === 'rischio' || q.livello === 'possibile') && !q.passato && q.giorni <= 300) {
       out.push({ ordine: q.livello === 'rischio' ? 2 : 6, livello: q.livello === 'rischio' ? 'urgente' : '', segno: '§', titolo: `${q.r.titolo}: ${q.livello === 'rischio' ? 'a rischio' : 'raggiungibile con gli appelli scelti'}`, dett: `Hai ${q.ora} CFU validi su ${q.minimi} richiesti entro il ${dataCorta(q.entro)}${q.potenziali ? `; con gli appelli scelti potresti arrivare a ${q.ora + q.potenziali}` : ''}.`, azioni: [{ testo: 'Dettagli', href: '#/requisiti' }] });
     }

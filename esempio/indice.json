@@ -5,6 +5,7 @@
     "analisi/2025-11-17-geo-p1.md",
     "analisi/2026-01-12-an1-scritto.md",
     "appelli.csv",
+    "auto/orario.csv",
     "classe/2025-11-17-geo-p1.csv",
     "classe/2026-01-12-an1-scritto.csv",
     "classe/2026-01-19-geo-p2.csv",
@@ -20,6 +21,7 @@
     "libretto.csv",
     "percorsi.csv",
     "piano.csv",
+    "preferenze.csv",
     "prove.csv",
     "regole/an1.json",
     "regole/an2.json",
@@ -33,6 +35,7 @@
     "requisiti.csv",
     "scadenze.csv",
     "schema.json",
-    "sessioni.csv"
+    "sessioni.csv",
+    "studente.csv"
   ]
 }

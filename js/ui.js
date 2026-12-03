@@ -131,3 +131,18 @@ export function primoAvvio() {
   <p>Apri Claude Code nella cartella (o nel repository) dei dati, scrivi <b>/aggiorna</b> e incolla l'elenco degli esami dal tuo piano di studi o dal libretto di Gestione carriera: Claude ti mostra cosa ha capito e salva solo dopo la tua conferma.</p>
   <p class="piccolo grigio">Vuoi prima vedere come funziona? In <a href="#/impostazioni">Impostazioni</a> puoi guardare i dati di prova.</p></div>`;
 }
+
+// Pulsanti «Copia»: ogni elemento con data-copia="testo" copia quel testo negli appunti.
+export function attivaCopia(radice) {
+  radice.querySelectorAll('[data-copia]').forEach(b => b.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    const t = b.dataset.copia;
+    const fatto = () => { notifica(`Copiato: ${t}`); b.classList.add('copiato'); setTimeout(() => b.classList.remove('copiato'), 1200); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(t).then(fatto, () => copiaVecchioModo(t) ? fatto() : notifica('Non riesco a copiare: selezionalo a mano.'));
+    else if (copiaVecchioModo(t)) fatto(); else notifica('Non riesco a copiare: selezionalo a mano.');
+  }));
+}
+function copiaVecchioModo(t) {
+  const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0';
+  document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* */ } a.remove(); return ok;
+}

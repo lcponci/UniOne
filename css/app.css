@@ -500,3 +500,135 @@ a.corso:hover { border-color: var(--blu); }
 .righe .cresci { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .righe .barra-prob { width: 90px; flex: none; }
 @media (max-width: 560px) { .righe > * { flex-wrap: wrap; gap: 4px 10px; } .righe .cresci { flex-basis: 100%; white-space: normal; } .righe .barra-prob { flex: 1; } }
+
+/* ================================================================ home: percorso per anno */
+.percorso-totale { display: flex; flex-wrap: wrap; gap: 4px 26px; align-items: baseline; }
+.percorso-totale b { font-family: var(--serif); font-size: 1.9rem; font-weight: 600; line-height: 1.1; }
+.percorso-totale > .piccolo { flex-basis: 100%; }
+.anni { display: flex; flex-direction: column; gap: 2px; }
+.anno-riga { display: grid; grid-template-columns: 92px minmax(80px, 1fr) 96px 86px minmax(130px, auto); gap: 4px 14px; align-items: center; padding: 8px 10px; border-radius: 6px; font-size: .9rem; }
+.anno-riga.attuale { background: var(--blu-chiaro); }
+.anno-nome { font-weight: 700; display: flex; flex-direction: column; line-height: 1.15; }
+.anno-nome small { font-weight: 600; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--bordeaux); }
+.barra-anno { position: relative; height: 10px; background: var(--foglio-2); border: 1px solid var(--filetto); border-radius: 999px; overflow: hidden; display: flex; }
+.barra-anno i { display: block; height: 100%; background: var(--blu); }
+.barra-anno i.moduli { background: repeating-linear-gradient(135deg, var(--blu) 0 2px, transparent 2px 5px); opacity: .6; }
+.anno-cfu b, .anno-esami b, .anno-manca b { font-weight: 700; }
+.anno-manca { color: var(--inchiostro); }
+@media (max-width: 640px) {
+  .anno-riga { grid-template-columns: 1fr auto; padding: 8px; }
+  .anno-riga .barra-anno { grid-column: 1 / -1; grid-row: 2; }
+  .anno-cfu { grid-column: 1; grid-row: 3; } .anno-esami { grid-column: 2; grid-row: 3; text-align: right; }
+  .anno-manca { grid-column: 1 / -1; grid-row: 4; font-size: .85rem; }
+  .anno-nome { flex-direction: row; gap: 8px; align-items: baseline; }
+}
+
+/* ================================================================ tessera studente */
+.tessera-studente {
+  border-radius: 14px; overflow: hidden; color: #fffdf8; box-shadow: 0 6px 18px rgb(20 30 50 / .18), 0 1px 2px rgb(20 30 50 / .2);
+  background: radial-gradient(120% 90% at 100% 0%, #2c4d78 0%, #1f3a5f 55%, #172c48 100%); position: relative; display: flex; flex-direction: column; min-height: 100%;
+}
+.tessera-studente::after { content: ""; position: absolute; right: -40px; bottom: -40px; width: 160px; height: 160px; border-radius: 50%; border: 18px solid rgb(255 255 255 / .05); pointer-events: none; }
+.ts-testa { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 2px solid #c9a54a; background: rgb(0 0 0 / .14); }
+.ts-ateneo { font-family: var(--serif); font-weight: 600; font-size: .95rem; }
+.ts-tipo { font-size: .66rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #e3c878; }
+.ts-corpo { padding: 12px 16px 6px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.ts-nome { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; line-height: 1.2; }
+.ts-corso { font-size: .8rem; opacity: .8; margin-bottom: 6px; }
+.ts-campi { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.ts-campo dt { font-size: .64rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #e3c878; }
+.ts-campo dd { margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ts-valore { font-family: ui-monospace, Consolas, monospace; font-size: .92rem; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; user-select: all; }
+.ts-copia { flex: none; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .35); background: rgb(255 255 255 / .08); color: inherit; }
+.ts-copia:hover { background: rgb(255 255 255 / .18); }
+.ts-copia.copiato { background: #c9a54a; border-color: #c9a54a; color: #1f3a5f; }
+.ts-vuota { font-size: .85rem; opacity: .85; margin: 4px 0; }
+.ts-piede { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px 12px; border-top: 1px solid rgb(255 255 255 / .12); position: relative; z-index: 1; }
+.ts-piede a { font-size: .78rem; font-weight: 600; color: inherit; text-decoration: none; padding: 3px 10px; border-radius: 999px; background: rgb(255 255 255 / .1); }
+.ts-piede a:hover { background: rgb(255 255 255 / .2); }
+.ts-modifica { margin-left: auto; background: none; border: 0; color: inherit; opacity: .7; font-size: .76rem; text-decoration: underline; padding: 3px 0; }
+.cruscotto > .c-4 > .tessera-studente { height: 100%; }
+.cruscotto > .c-4:has(> .tessera-studente) { align-self: stretch; }
+.percorso-totale > .piccolo b { font-family: inherit; font-size: inherit; font-weight: 700; }
+.ts-valore { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
+
+/* ================================================================ la mia sessione: settimane e ritmo */
+.sett-griglia { display: flex; flex-direction: column; gap: 4px; }
+.sg-testa, .sg-riga { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.sg-testa span { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--grigio); text-align: center; }
+.sg-giorno { min-height: 74px; border: 1px solid var(--filetto); border-radius: 6px; padding: 3px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; background: var(--foglio); min-width: 0; }
+.sg-giorno.festa { background: var(--foglio-2); }
+.sg-giorno.stretto { background: var(--rosso-chiaro); border-color: color-mix(in srgb, var(--rosso) 35%, var(--filetto)); }
+.sg-giorno.oggi .sg-n { color: var(--foglio); background: var(--bordeaux); border-radius: 999px; padding: 0 6px; }
+.sg-n { align-self: flex-start; font-size: .78rem; font-weight: 600; color: var(--grigio); line-height: 1.3; }
+.sg-n small { font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; color: var(--bordeaux); }
+.sg-esame { display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: 0; padding: 0; color: inherit; }
+.pallino {
+  width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--blu); color: var(--foglio);
+  font-weight: 700; font-size: .78rem; letter-spacing: .01em; border: 2px solid var(--foglio); box-shadow: 0 0 0 1.5px var(--blu); padding: 0;
+}
+.ripetuto .pallino { background: var(--foglio); color: var(--blu); border-style: dashed; border-color: var(--blu); box-shadow: none; }
+.conflitto .pallino { box-shadow: 0 0 0 2.5px var(--rosso); }
+.sg-cfu { font-size: .68rem; color: var(--grigio); white-space: nowrap; }
+.sg-salto { text-align: center; font-size: .8rem; padding: 6px; border: 1px dashed var(--filetto-forte); border-radius: 6px; color: var(--inchiostro); background: repeating-linear-gradient(135deg, transparent 0 6px, var(--foglio-2) 6px 12px); }
+.legenda i.l-ripetuto { background: var(--foglio); border: 1.5px dashed var(--blu); border-radius: 50%; width: 12px; height: 12px; }
+.legenda i.l-stretto { background: var(--rosso-chiaro); border-color: var(--rosso); }
+@media (max-width: 560px) { .sg-giorno { min-height: 56px; padding: 2px; } .pallino { width: 30px; height: 30px; font-size: .66rem; } .sg-cfu { display: none; } .sg-testa, .sg-riga { gap: 2px; } }
+
+.ritmo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.r-esame { display: grid; grid-template-columns: 42px 1fr; gap: 12px; align-items: center; }
+.r-esame .pallino { width: 42px; height: 42px; font-size: .8rem; }
+.r-distanza { position: relative; margin-left: 20px; border-left: 3px solid var(--filetto-forte); display: flex; align-items: center; padding-left: 14px; font-size: .8rem; color: var(--grigio); }
+.r-distanza.stretta { border-left-color: var(--rosso); color: var(--rosso); font-weight: 700; }
+
+/* ================================================================ orario delle lezioni (settimana tipo) */
+.orario { --colonne: 5; display: flex; flex-direction: column; gap: 4px; overflow-x: auto; }
+.or-testa, .or-corpo { display: grid; grid-template-columns: 46px repeat(var(--colonne), minmax(64px, 1fr)); gap: 4px; min-width: calc(46px + var(--colonne) * 68px); }
+.or-testa span { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--grigio); text-align: center; }
+.or-corpo { position: relative; }
+.or-ore { position: relative; }
+.or-ore span { position: absolute; right: 4px; transform: translateY(-50%); font-size: .7rem; color: var(--grigio); font-variant-numeric: tabular-nums; }
+.or-giorno { position: relative; background: var(--foglio-2); border-radius: 4px; }
+.or-giorno > i { position: absolute; left: 0; right: 0; border-top: 1px solid var(--filetto); }
+.or-lezione {
+  position: absolute; left: 2px; right: 2px; border-radius: 5px; background: var(--blu-chiaro); border: 1px solid color-mix(in srgb, var(--blu) 40%, transparent); border-left: 4px solid var(--blu);
+  padding: 3px 5px; display: flex; flex-direction: column; gap: 0; overflow: hidden; color: var(--inchiostro); text-decoration: none; font-size: .74rem; line-height: 1.2;
+}
+a.or-lezione:hover { border-color: var(--blu); }
+.or-lezione b { font-size: .82rem; color: var(--blu); }
+.or-lezione .or-aula { color: var(--grigio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.or-lezione.tenue { opacity: .35; }
+
+/* ================================================================ rotella del voto (come la sveglia) */
+.tabella-ruota td { vertical-align: middle; }
+.tabella-ruota td.grande { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; }
+.ruota {
+  --h: 36px; height: calc(var(--h) * 3); width: 92px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; position: relative;
+  padding: var(--h) 0; box-sizing: border-box; border-radius: 8px; background: var(--foglio-2); border: 1px solid var(--filetto);
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  overscroll-behavior: contain; touch-action: pan-y;
+}
+.ruota::-webkit-scrollbar { display: none; }
+.ruota:focus-visible { outline: 2px solid var(--blu); outline-offset: 2px; }
+.ruota-voce { height: var(--h); display: grid; place-items: center; scroll-snap-align: center; font-family: var(--serif); font-size: 1.15rem; color: var(--grigio); cursor: pointer; user-select: none; font-variant-numeric: lining-nums tabular-nums; }
+.ruota-voce.scelta { color: var(--inchiostro); font-weight: 700; font-size: 1.45rem; }
+.ruota-nota { font-size: .72rem; color: var(--bordeaux); font-weight: 600; min-height: 1em; margin-top: 4px; }
+
+/* ================================================================ archivio: prove per corso */
+.schede-prove { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.prova-scheda { border: 1px solid var(--filetto); border-radius: 6px; padding: 10px 12px; background: var(--foglio-2); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ps-capo { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.ps-nome { font-weight: 700; color: var(--inchiostro); text-decoration: none; }
+.ps-nome:hover { color: var(--blu); text-decoration: underline; }
+.ps-voto { text-align: right; display: flex; flex-direction: column; line-height: 1.1; }
+.ps-voto b { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; }
+.ps-voto b small { font-size: .55em; color: var(--grigio); font-weight: 400; }
+.ps-classe { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .84rem; color: var(--grigio); }
+.ps-classe b { color: var(--inchiostro); }
+.prova-scheda .grafico .tacca { font-size: 12px; }
+.indice a.spenta { color: var(--grigio); background: var(--foglio-2); text-decoration: line-through; border-style: dashed; }
+.ev.da-esportare { outline: 2px dashed var(--bordeaux); outline-offset: 1px; }
+.legenda i.l-esporta { background: var(--foglio); border: 2px dashed var(--bordeaux); }
+.voce-agenda input[type=checkbox] { margin-top: 6px; }
+.orario { padding-bottom: 10px; }
+.prova-scheda .grafico text.etichetta-tenue { display: none; }

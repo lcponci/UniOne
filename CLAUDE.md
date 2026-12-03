@@ -21,3 +21,7 @@ Dashboard universitaria personale. **Qui c'è solo il codice**: i dati veri stan
 - `js/viste/*` una pagina per file, ognuna esporta `vista(main, parametri)` · `js/azioni.js` azioni comuni (iscritto, esito, decisione…).
 - `js/calendario/*` evento → .ics e Google Calendar (proprietà privata `unione` = id appello, per non creare doppioni).
 - `schema.json` (in `esempio/` e in `../dati/`) descrive tabelle e colonne: devono restare uguali.
+- Calendario: «da esportare» (spunta temporanea, solo per Google Calendar/.ics, si azzera uscendo dal Calendario) ≠ «scelto» (salvato: «questo appello lo faccio»). Non confonderli.
+- Home senza medie (scelta dell'utente: stanno solo in Carriera). Carriera = solo voti finali; Archivio = tutte le prove, per corso, con i grafici della classe.
+- Orario delle lezioni: niente pagina a sé (`js/viste/orario.js` fornisce i pezzi): vista «Settimana» del Calendario (solo lezioni) e blocco «Orario» nella scheda del corso.
+- Icone: si rigenerano da `strumenti/icone.html` (disegno a 512 px ridotto alle altre misure; «maskable» più piccola per Android).

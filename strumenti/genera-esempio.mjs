@@ -181,15 +181,15 @@ tabella('sessioni', [
 // ---------------------------------------------------------------- scadenze e requisiti
 
 tabella('scadenze', [
-  { id: 'tasse-2r', percorso: 'L-triennale', titolo: 'Seconda rata delle tasse', categoria: 'tasse', data: '2026-12-15', avviso_giorni: '21', fatto: 'no', link: '', note: 'Importo in base all\'ISEE' },
-  { id: 'piano-27', percorso: 'L-triennale', titolo: 'Presentazione del piano di studi (esami a scelta)', categoria: 'piano_studi', data: '2027-01-31', avviso_giorni: '30', fatto: 'no', link: '', note: '' },
-  { id: 'tasse-3r', percorso: 'L-triennale', titolo: 'Terza rata delle tasse', categoria: 'tasse', data: '2027-03-31', avviso_giorni: '14', fatto: 'no', link: '', note: '' },
-  { id: 'dsu-27', percorso: 'L-triennale', titolo: 'Domanda borsa di studio 2027/28', categoria: 'dsu', data: '2027-09-07', avviso_giorni: '30', fatto: 'no', link: '', note: 'Serve l\'ISEE aggiornato' },
-  { id: 'tir-27', percorso: 'L-triennale', titolo: 'Domanda di tirocinio', categoria: 'tirocinio', data: '2027-10-15', avviso_giorni: '30', fatto: 'no', link: '', note: '' },
-  { id: 'iscr-26', percorso: 'L-triennale', titolo: 'Iscrizione al 2° anno', categoria: 'iscrizione', data: '2026-10-05', avviso_giorni: '14', fatto: 'sì', link: '', note: '' },
+  { id: 'tasse-2r', percorso: 'L-triennale', titolo: 'Seconda rata delle tasse', categoria: 'tasse', data: '2026-12-15', avviso_giorni: '21', fatto: 'no', ignorato: 'no', link: '', note: 'Importo in base all\'ISEE' },
+  { id: 'piano-27', percorso: 'L-triennale', titolo: 'Presentazione del piano di studi (esami a scelta)', categoria: 'piano_studi', data: '2027-01-31', avviso_giorni: '30', fatto: 'no', ignorato: 'no', link: '', note: '' },
+  { id: 'tasse-3r', percorso: 'L-triennale', titolo: 'Terza rata delle tasse', categoria: 'tasse', data: '2027-03-31', avviso_giorni: '14', fatto: 'no', ignorato: 'no', link: '', note: '' },
+  { id: 'dsu-27', percorso: 'L-triennale', titolo: 'Domanda borsa di studio 2027/28', categoria: 'dsu', data: '2027-09-07', avviso_giorni: '30', fatto: 'no', ignorato: 'no', link: '', note: 'Serve l\'ISEE aggiornato' },
+  { id: 'tir-27', percorso: 'L-triennale', titolo: 'Domanda di tirocinio', categoria: 'tirocinio', data: '2027-10-15', avviso_giorni: '30', fatto: 'no', ignorato: 'no', link: '', note: '' },
+  { id: 'iscr-26', percorso: 'L-triennale', titolo: 'Iscrizione al 2° anno', categoria: 'iscrizione', data: '2026-10-05', avviso_giorni: '14', fatto: 'sì', ignorato: 'no', link: '', note: '' },
 ]);
 
-const R = (id, tipo, titolo, extra) => ({ id, percorso: 'L-triennale', tipo, titolo, insegnamento: '', richiede: '', cfu_minimi: '', entro: '', ambito: '', solo_integrati_completi: 'no', note: '', ...extra });
+const R = (id, tipo, titolo, extra) => ({ id, percorso: 'L-triennale', tipo, titolo, categoria: tipo === 'propedeuticita' ? 'propedeuticita' : 'altro', ignorato: 'no', insegnamento: '', richiede: '', cfu_minimi: '', entro: '', ambito: '', solo_integrati_completi: 'no', note: '', ...extra });
 tabella('requisiti', [
   R('p-an2', 'propedeuticita', 'Analisi II dopo Analisi I', { insegnamento: 'an2', richiede: 'an1' }),
   R('p-fis2', 'propedeuticita', 'Fisica II dopo Fisica I e Analisi I', { insegnamento: 'fis2', richiede: 'fis1,an1' }),
@@ -199,11 +199,38 @@ tabella('requisiti', [
   R('p-aut', 'propedeuticita', 'Automatica dopo Segnali e Analisi II', { insegnamento: 'aut', richiede: 'seg,an2' }),
   R('p-bimm', 'propedeuticita', 'Bioimmagini dopo Segnali', { insegnamento: 'bimm', richiede: 'seg' }),
   R('p-strum', 'propedeuticita', 'Strumentazione dopo Elettronica', { insegnamento: 'strum', richiede: 'elb' }),
-  R('dsu-2', 'cfu_minimi', 'Borsa DSU per il 2° anno', { cfu_minimi: '35', entro: '2026-08-10', ambito: 'Borsa DSU', solo_integrati_completi: 'sì' }),
-  R('dsu-3', 'cfu_minimi', 'Borsa DSU per il 3° anno', { cfu_minimi: '80', entro: '2027-08-10', ambito: 'Borsa DSU', solo_integrati_completi: 'sì', note: 'Numeri inventati: quelli veri sono nel bando di ogni anno' }),
-  R('tasse-rid', 'cfu_minimi', 'Riduzione delle tasse 2027/28', { cfu_minimi: '100', entro: '2027-09-30', ambito: 'Riduzione tasse' }),
-  R('sb-3', 'sbarramento', 'Iscrizione al 3° anno', { cfu_minimi: '60', entro: '2027-09-30', ambito: 'Iscrizione al 3° anno' }),
+  R('dsu-2', 'cfu_minimi', 'Borsa DSU per il 2° anno', { cfu_minimi: '35', entro: '2026-08-10', ambito: 'Borsa DSU', categoria: 'dsu', solo_integrati_completi: 'sì' }),
+  R('dsu-3', 'cfu_minimi', 'Borsa DSU per il 3° anno', { cfu_minimi: '80', entro: '2027-08-10', ambito: 'Borsa DSU', categoria: 'dsu', solo_integrati_completi: 'sì', note: 'Numeri inventati: quelli veri sono nel bando di ogni anno' }),
+  R('tasse-rid', 'cfu_minimi', 'Riduzione delle tasse 2027/28', { cfu_minimi: '100', entro: '2027-09-30', ambito: 'Riduzione tasse', categoria: 'tasse' }),
+  R('sb-3', 'sbarramento', 'Iscrizione al 3° anno', { cfu_minimi: '60', entro: '2027-09-30', ambito: 'Iscrizione al 3° anno', categoria: 'iscrizione' }),
 ]);
+
+// ---------------------------------------------------------------- tessera studente, preferenze, orario
+
+tabella('studente', [
+  { id: 'nome', etichetta: 'Studente', valore: 'Studente di Prova', tipo: 'dato', ordine: '1', note: '' },
+  { id: 'matricola', etichetta: 'Matricola', valore: '7123456', tipo: 'dato', ordine: '2', note: '' },
+  { id: 'email', etichetta: 'Email istituzionale', valore: 'studente.prova@stud.universita-di-prova.example', tipo: 'dato', ordine: '3', note: '' },
+  { id: 'codice_fiscale', etichetta: 'Codice fiscale', valore: 'PRVSTD05A01D612X', tipo: 'dato', ordine: '4', note: 'Inventato' },
+  { id: 'link-carriera', etichetta: 'Gestione carriera', valore: 'https://example.org/carriera', tipo: 'link', ordine: '10', note: '' },
+  { id: 'link-moodle', etichetta: 'Moodle', valore: 'https://example.org/moodle', tipo: 'link', ordine: '11', note: '' },
+  { id: 'link-kairos', etichetta: 'Kairos', valore: 'https://example.org/kairos', tipo: 'link', ordine: '12', note: '' },
+  { id: 'link-posta', etichetta: 'Posta', valore: 'https://example.org/posta', tipo: 'link', ordine: '13', note: '' },
+]);
+
+tabella('preferenze', [
+  { id: 'ignora_categorie', valore: '', note: 'Categorie di requisiti e scadenze da non mostrare (es. dsu,tasse).' },
+]);
+
+// orario delle lezioni (in realtà lo scarica il controllo automatico da Kairos)
+const LEZ = (giorno, da, a, insegnamento, aula) => ({ giorno, ora_inizio: da, ora_fine: a, insegnamento, aula, aggiornato_il: INS });
+scrivi('auto/orario.csv', scriviCsv({ colonne: ['giorno', 'ora_inizio', 'ora_fine', 'insegnamento', 'aula', 'aggiornato_il'], righe: [
+  LEZ('lunedì', '09:00', '11:00', 'an2', 'Aula Magna'), LEZ('lunedì', '11:00', '13:00', 'fis2', 'Aula 3'), LEZ('lunedì', '14:00', '16:00', 'ele', 'Aula 12'),
+  LEZ('martedì', '09:00', '11:00', 'ele', 'Aula 12'), LEZ('martedì', '11:00', '13:00', 'an2', 'Aula Magna'), LEZ('martedì', '14:30', '16:30', 'sic', 'Laboratorio B'),
+  LEZ('mercoledì', '08:30', '10:30', 'fis2', 'Aula 3'), LEZ('mercoledì', '11:00', '13:00', 'ele', 'Aula 12'),
+  LEZ('giovedì', '09:00', '11:00', 'an2', 'Aula 5'), LEZ('giovedì', '11:00', '13:00', 'fis2', 'Aula 3'), LEZ('giovedì', '14:00', '17:00', 'ele', 'Laboratorio A'),
+  LEZ('venerdì', '10:00', '12:00', 'an2', 'Aula Magna'),
+] }));
 
 // ---------------------------------------------------------------- regole
 

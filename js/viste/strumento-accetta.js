@@ -98,16 +98,29 @@ export function strumentoAccetta(box, idIns, { votoRicevuto = null, dopoQuesto =
       </details>
     </div>
   </div>
-  <h3>Effetto di ogni voto sulla carriera</h3>
-  <p class="piccolo grigio">Gli altri esami mancanti sono valutati ${conV.usaSimulatore ? 'con i voti del simulatore (dove ci sono) o' : ''} alla tua media attuale (${num(conV.riferimento)}). ${esc(conV.nota ? 'Per i moduli: ' + conV.nota.replace(/sarebbe.*$/, 'conta il voto finale dell\'esame integrato.') : '')}</p>
-  <div class="tabella-scorre"><table>
+  <h3>Effetto del voto sulla carriera</h3>
+  <p class="piccolo grigio">Gira la rotella per scegliere il voto. Gli altri esami mancanti sono valutati ${conV.usaSimulatore ? 'con i voti del simulatore (dove ci sono) o' : ''} alla tua media attuale (${num(conV.riferimento)}). ${esc(conV.nota ? 'Per i moduli: ' + conV.nota.replace(/sarebbe.*$/, 'conta il voto finale dell\'esame integrato.') : '')}</p>
+  <div class="tabella-scorre"><table class="tabella-ruota">
     <thead><tr><th>Voto</th><th class="dx">Media ponderata finale</th><th class="dx">Differenza col voto soglia</th><th class="dx">Voto di laurea stimato</th></tr></thead>
-    <tbody>${righeVoti.map(r => `<tr class="${r.v === votoRicevuto ? 'riga-scelta' : ''}" style="${r.v === soglia ? 'background:var(--blu-chiaro)' : r.v === votoRicevuto ? 'background:var(--ambra-chiaro)' : ''}">
-      <td class="num">${r.v > 30 ? '30 e lode' : r.v}${r.v === soglia ? ' ← soglia' : ''}${r.v === votoRicevuto ? ' ← ricevuto' : ''}</td>
-      <td class="dx num">${num(r.media, 3)}</td><td class="dx num">${r.media != null && conV.media != null ? (Math.abs(r.media - conV.media) < 5e-4 ? '0' : (r.media > conV.media ? '+' : '−') + num(Math.abs(r.media - conV.media), 3)) : '—'}</td>
-      <td class="dx num">${r.laurea != null ? num(r.laurea, 0) : '—'}</td></tr>`).join('')}</tbody>
+    <tbody><tr>
+      <td><div class="ruota" tabindex="0" role="spinbutton" aria-label="Voto" aria-valuemin="18" aria-valuemax="31" data-ruota>
+        ${righeVoti.map(r => `<div class="ruota-voce" data-v="${r.v}">${r.v > 30 ? '30L' : r.v}</div>`).join('')}
+      </div><div class="ruota-nota" data-nota></div></td>
+      <td class="dx num grande" data-c="media"></td><td class="dx num grande" data-c="diff"></td><td class="dx num grande" data-c="laurea"></td>
+    </tr></tbody>
   </table></div>
   <p class="piccolo grigio">Nota come cambia poco il voto di laurea tra un voto e l'altro: l'arrotondamento finale spesso assorbe le differenze di un punto.</p>`;
+
+  // la rotella del voto: scorre a scatti, la riga si aggiorna
+  const scrivi1 = v => {
+    const r = righeVoti.find(x => x.v === v);
+    const c = n => box.querySelector(`[data-c="${n}"]`);
+    c('media').textContent = num(r.media, 3);
+    c('diff').textContent = r.media != null && conV.media != null ? (Math.abs(r.media - conV.media) < 5e-4 ? '0' : (r.media > conV.media ? '+' : '−') + num(Math.abs(r.media - conV.media), 3)) : '—';
+    c('laurea').textContent = r.laurea != null ? num(r.laurea, 0) : '—';
+    box.querySelector('[data-nota]').textContent = [v === soglia ? 'è la soglia' : '', v === votoRicevuto ? 'è il voto ricevuto' : ''].filter(Boolean).join(' · ');
+  };
+  ruota(box.querySelector('[data-ruota]'), votoRicevuto ?? Math.min(31, soglia), scrivi1);
 
   box.querySelector('[data-stime]').addEventListener('change', e => {
     const f = new FormData(e.currentTarget);
@@ -118,5 +131,33 @@ export function strumentoAccetta(box, idIns, { votoRicevuto = null, dopoQuesto =
     tutte[idIns] = n;
     scrivi(tutte);
     strumentoAccetta(box, idIns, { votoRicevuto, dopoQuesto });
+  });
+}
+
+// Rotella a scatti (come la sveglia dell'iPhone): scorri, trascini, tocchi una voce o usi le frecce.
+function ruota(el, iniziale, cambia) {
+  const voci = [...el.querySelectorAll('.ruota-voce')];
+  const alto = () => voci[0].offsetHeight || 36;
+  let attuale = null;
+  const segna = i => {
+    i = Math.max(0, Math.min(voci.length - 1, i));
+    const v = Number(voci[i].dataset.v);
+    if (v === attuale) return;
+    attuale = v;
+    voci.forEach((x, j) => x.classList.toggle('scelta', j === i));
+    el.setAttribute('aria-valuenow', v);
+    el.setAttribute('aria-valuetext', v > 30 ? '30 e lode' : String(v));
+    cambia(v);
+  };
+  const vai = (i, liscio = true) => el.scrollTo({ top: Math.max(0, Math.min(voci.length - 1, i)) * alto(), behavior: liscio ? 'smooth' : 'auto' });
+  const i0 = Math.max(0, voci.findIndex(x => Number(x.dataset.v) === iniziale));
+  requestAnimationFrame(() => { vai(i0, false); segna(i0); });
+  let t;
+  el.addEventListener('scroll', () => { const i = Math.round(el.scrollTop / alto()); segna(i); clearTimeout(t); t = setTimeout(() => segna(Math.round(el.scrollTop / alto())), 90); }, { passive: true });
+  voci.forEach((x, i) => x.addEventListener('click', () => vai(i)));
+  el.addEventListener('keydown', e => {
+    const i = voci.findIndex(x => Number(x.dataset.v) === attuale);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); vai(i + 1); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); vai(i - 1); }
   });
 }

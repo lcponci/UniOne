@@ -1,7 +1,7 @@
-﻿id;percorso;titolo;categoria;data;avviso_giorni;fatto;link;note;fonte;inserito_il;modificato_il
-tasse-2r;L-triennale;Seconda rata delle tasse;tasse;2026-12-15;21;no;;Importo in base all'ISEE;Dati inventati (prova);2026-12-01;
-piano-27;L-triennale;Presentazione del piano di studi (esami a scelta);piano_studi;2027-01-31;30;no;;;Dati inventati (prova);2026-12-01;
-tasse-3r;L-triennale;Terza rata delle tasse;tasse;2027-03-31;14;no;;;Dati inventati (prova);2026-12-01;
-dsu-27;L-triennale;Domanda borsa di studio 2027/28;dsu;2027-09-07;30;no;;Serve l'ISEE aggiornato;Dati inventati (prova);2026-12-01;
-tir-27;L-triennale;Domanda di tirocinio;tirocinio;2027-10-15;30;no;;;Dati inventati (prova);2026-12-01;
-iscr-26;L-triennale;Iscrizione al 2° anno;iscrizione;2026-10-05;14;sì;;;Dati inventati (prova);2026-12-01;
+﻿id;percorso;titolo;categoria;data;avviso_giorni;fatto;ignorato;link;note;fonte;inserito_il;modificato_il
+tasse-2r;L-triennale;Seconda rata delle tasse;tasse;2026-12-15;21;no;no;;Importo in base all'ISEE;Dati inventati (prova);2026-12-01;
+piano-27;L-triennale;Presentazione del piano di studi (esami a scelta);piano_studi;2027-01-31;30;no;no;;;Dati inventati (prova);2026-12-01;
+tasse-3r;L-triennale;Terza rata delle tasse;tasse;2027-03-31;14;no;no;;;Dati inventati (prova);2026-12-01;
+dsu-27;L-triennale;Domanda borsa di studio 2027/28;dsu;2027-09-07;30;no;no;;Serve l'ISEE aggiornato;Dati inventati (prova);2026-12-01;
+tir-27;L-triennale;Domanda di tirocinio;tirocinio;2027-10-15;30;no;no;;;Dati inventati (prova);2026-12-01;
+iscr-26;L-triennale;Iscrizione al 2° anno;iscrizione;2026-10-05;14;sì;no;;;Dati inventati (prova);2026-12-01;
