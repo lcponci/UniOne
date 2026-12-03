@@ -94,7 +94,9 @@ function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
   const breve = S.find(s => IN_BREVE.test(s.titolo));
   const intro = S.find(s => !s.titolo);
   const altre = S.filter(s => s.titolo && s !== breve);
-  const appelli = M.appelli().filter(a => ids.includes(a.insegnamento));
+  // in un modulo valgono anche gli appelli del corso integrato (Gestione carriera li intesta al C.I.)
+  const idsAppelli = ins.modulo_di ? [...ids, ins.modulo_di] : ids;
+  const appelli = M.appelli().filter(a => idsAppelli.includes(a.insegnamento));
   const prossima = appelli.find(a => !a.passato && a.tipo !== 'tutorato');
   const integrato = esame?.id === id && esame.moduli.length;
   const lez = lezioniDi(ids);

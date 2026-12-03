@@ -51,10 +51,11 @@ export function appelli({ conTutorati = true } = {}) {
     .sort((x, y) => (x.data + (x.ora_inizio || '') < y.data + (y.ora_inizio || '') ? -1 : 1));
 }
 
-// Appelli futuri di un insegnamento (per contare i tentativi rimasti)
+// Appelli futuri di un insegnamento (per contare i tentativi rimasti); per un modulo anche quelli del suo integrato
 export function appelliRimasti(idIns, entro = null) {
   const t = oggi();
-  return dati.tabella('appelli').filter(a => a.insegnamento === idIns && a.tipo === 'appello' && a.stato !== 'annullato' && a.data > t && (!entro || a.data <= entro))
+  const padre = insegnamento(idIns)?.modulo_di;
+  return dati.tabella('appelli').filter(a => (a.insegnamento === idIns || (padre && a.insegnamento === padre)) && a.tipo === 'appello' && a.stato !== 'annullato' && a.data > t && (!entro || a.data <= entro))
     .sort((a, b) => (a.data < b.data ? -1 : 1));
 }
 

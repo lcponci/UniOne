@@ -233,6 +233,7 @@ function laurea(c) {
     <section class="foglio" aria-labelledby="h-reg">
       <h2 id="h-reg">Il calcolo, passo per passo</h2>
       <p class="grigio piccolo">${usaSim ? 'Con i voti ipotetici del simulatore per gli esami mancanti.' : `Con gli esami superati finora (media di oggi). Per una stima a fine percorso, completa il <a href="#/carriera/simulatore">simulatore</a>.`}</p>
+      ${!usaSim && !C.cfuConVoto ? `<div class="riquadro att"><p><b>Non hai ancora esami con voto</b>: il risultato qui sotto dipende solo dalle tue scelte a destra e non è una stima. Per una stima usa il <a href="#/carriera/simulatore">simulatore</a>.</p></div>` : ''}
       ${passaggi(VL.dettaglio.map(d => ({ ...d, finale: d.var === regola.risultato })))}
       ${VL.lode ? `<div class="riquadro ${VL.lode.possibile ? 'ok' : ''}"><p><b>Lode: ${VL.lode.possibile ? 'possibile' : 'no'}.</b> ${esc(VL.lode.spiegazione)}</p></div>` : ''}
       ${VL.errori.length ? `<div class="riquadro ko"><p>Il regolamento contiene una formula che non riesco a calcolare: ${esc(VL.errori[0].errore)}</p></div>` : ''}
