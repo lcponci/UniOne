@@ -4,7 +4,7 @@ Dashboard personale per la carriera universitaria: esami e medie, voto di laurea
 
 - Funziona su telefono, tablet e computer; si installa sulla schermata Home e funziona anche offline.
 - Questo repository contiene **solo il codice**. I dati personali stanno in un repository GitHub privato, in file CSV/Markdown/JSON leggibili anche senza l'app (vedi `schema.json`).
-- Senza collegare un repository, l'app mostra un **set di dati inventati** (`esempio/`) per provarla.
+- Al primo avvio l'app chiede di collegare il repository privato dei dati. Per lo sviluppo c'è un **set di dati inventati** (`esempio/`), visibile solo aprendo l'indirizzo con `?prova` (oppure `?prova=vuoto` per un archivio vuoto).
 
 Avvio in locale: `python -m http.server 8765` nella cartella, poi <http://localhost:8765/>.
 Controlli: `node strumenti/controlla.mjs`.

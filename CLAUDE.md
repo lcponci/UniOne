@@ -8,6 +8,7 @@ Dashboard universitaria personale. **Qui c'è solo il codice**: i dati veri stan
 - Ogni calcolo mostra i passaggi: niente decisioni "chiuse", niente indicatori "quanto ti manca per X".
 - Grafici: palette validata (vedi `css/app.css`, variabili `--serie-*`), legenda + etichette dirette + vista tabella.
 - I dati di prova (`esempio/`) sono **inventati**; si rigenerano con `node strumenti/genera-esempio.mjs` (non modificarli a mano).
+- Dal 2026-12-03 (v0.5.0, «grande reset») l'app usa **solo i dati veri**: senza token mostra il Benvenuto (`js/viste/benvenuto.js`). I dati inventati si vedono solo con `?prova` nell'indirizzo, l'archivio vuoto con `?prova=vuoto`: le prove nel browser vanno fatte così (es. `http://localhost:8765/?prova#/carriera`), mai sui dati veri. `esempio/` non va nell'elenco offline di `sw.js`.
 
 ## Prima di pubblicare
 1. `node strumenti/controlla.mjs` deve dire «Tutto in ordine» (sintassi, elenco offline, versioni, schema, dati di prova, prove dei calcoli).

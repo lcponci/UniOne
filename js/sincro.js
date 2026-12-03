@@ -191,6 +191,7 @@ export function leggiNomeRepository(testo) {
 }
 
 export async function collega(testoRepo, token) {
+  if (dati.inProva()) throw new ErroreGithub('Sei nei dati di prova: esci dalla prova prima di collegare i dati veri.');
   const nome = leggiNomeRepository(testoRepo);
   if (!nome) throw new ErroreGithub('Scrivi il repository nella forma «utente/nome», per esempio lcponci/UniOne-dati.');
   const t = (token || '').trim();
@@ -201,7 +202,7 @@ export async function collega(testoRepo, token) {
   config = { ...nome, token: t, ramo: r.default_branch || 'main' };
   localStorage.setItem(K_CONFIG, JSON.stringify(config));
   dati.dimenticaCopiaReale();
-  await dati.cambiaModalita('reale');
+  await dati.avvia();
   await sincronizza();
   if (stato.fase === 'errore') throw new ErroreGithub(stato.errore);
 }

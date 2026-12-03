@@ -1,9 +1,11 @@
 // I dati di UniOne: file CSV, JSON e Markdown, letti e modificati qui.
 //
 // Due modalità:
-//  - "prova": il set inventato in esempio/ (le modifiche restano solo su questo dispositivo);
-//  - "reale": il repository GitHub privato (vedi sincro.js), con una copia sul dispositivo
-//    per funzionare offline.
+//  - "reale" (quella normale): il repository GitHub privato (vedi sincro.js), con una copia
+//    sul dispositivo per funzionare offline;
+//  - "prova": solo per gli sviluppatori, aprendo l'indirizzo con ?prova (il set inventato in
+//    esempio/) o ?prova=vuoto (archivio appena creato, tutto vuoto). Le modifiche restano su
+//    questo dispositivo. Senza ?prova l'app usa sempre i dati veri.
 //
 // Ogni modifica è un'"operazione" (aggiungi/cambia una riga, elimina una riga, scrivi un file).
 // Le operazioni si applicano subito ai file e restano in coda finché non sono salvate su GitHub:
@@ -12,9 +14,10 @@
 import { leggiCsv, scriviCsv } from './csv.js';
 import { oggi, simulaOggi } from './ui.js';
 
+const PARAMETRO_PROVA = new URLSearchParams(location.search).get('prova'); // null = dati veri
+const VARIANTE = PARAMETRO_PROVA === 'vuoto' ? 'vuoto' : 'esempio';
 const K = {
-  modo: 'unione.modo',
-  provaOps: 'unione.prova.modifiche',
+  provaOps: 'unione.prova.modifiche' + (VARIANTE === 'vuoto' ? '.vuoto' : ''),
   provaOggi: 'unione.prova.oggi',
   copia: 'unione.reale.copia',
   coda: 'unione.reale.coda',
@@ -23,7 +26,11 @@ const K = {
 const leggi = (k, def = null) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? def; } catch { return def; } };
 const scrivi = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
-let modo = leggi(K.modo, 'prova');
+const modo = PARAMETRO_PROVA === null ? 'reale' : 'prova';
+if (modo === 'reale') {
+  // pulizia: resti delle versioni in cui l'app partiva con i dati di prova
+  for (const k of ['unione.modo', 'unione.prova.modifiche', 'unione.prova.modifiche.vuoto', 'unione.prova.oggi']) localStorage.removeItem(k);
+}
 let base = new Map();      // percorso → testo, come arrivato (esempio/ o GitHub)
 let files = new Map();     // percorso → testo, con le modifiche applicate
 let coda = [];             // modifiche non ancora salvate: [{ id, quando, descrizione, ops }]
@@ -53,6 +60,12 @@ export async function avvia() {
 }
 
 async function caricaProva() {
+  if (VARIANTE === 'vuoto') {
+    // come un repository dei dati appena creato: solo lo schema, tabelle vuote
+    const r = await fetch('esempio/schema.json', { cache: 'no-cache' });
+    base = new Map([['schema.json', await r.text()]]);
+    return;
+  }
   const indice = await (await fetch('esempio/indice.json', { cache: 'no-cache' })).json();
   const testi = await Promise.all(indice.files.map(async p => {
     const r = await fetch('esempio/' + p.split('/').map(encodeURIComponent).join('/'), { cache: 'no-cache' });
@@ -188,12 +201,9 @@ export const filesAttuali = () => files;
 
 // ---------------------------------------------------------------- modalità
 
-export async function cambiaModalita(nuovo) {
-  modo = nuovo;
-  scrivi(K.modo, nuovo);
-  if (nuovo !== 'prova') simulaOggi(null);
-  await avvia();
-}
+export const varianteProva = () => VARIANTE;
+// Dalla prova ai dati veri (e viceversa) si passa cambiando indirizzo: ricarica la pagina.
+export function esciDallaProva() { location.href = location.pathname + (location.hash || '#/'); }
 export function azzeraProva() { coda = []; scrivi(K.provaOps, null); ricostruisci(); }
 export function impostaOggiProva(s) { scrivi(K.provaOggi, s || null); simulaOggi(s || null); avvisa('oggi'); }
 export const oggiProva = () => leggi(K.provaOggi);

@@ -26,8 +26,9 @@ ok(`${js.length} file`);
 console.log('2. File per l\'uso offline');
 const sw = readFileSync(join(app, 'sw.js'), 'utf8');
 const elenco = new Set([...sw.matchAll(/^\s+'([^']+)',/gm)].map(m => m[1]));
-const servono = ['js', 'css', 'fonts', 'icone', 'esempio'].flatMap(d => tutti(join(app, d))).map(rel);
+const servono = ['js', 'css', 'fonts', 'icone'].flatMap(d => tutti(join(app, d))).map(rel);
 for (const f of servono) if (!elenco.has(f)) errori.push(`sw.js: manca ${f}`);
+for (const f of elenco) if (f.startsWith('esempio/')) errori.push(`sw.js: ${f} è un dato di prova, non va copiato sui dispositivi`);
 for (const f of elenco) if (!['./', 'index.html', 'manifest.webmanifest'].includes(f) && !existsSync(join(app, f))) errori.push(`sw.js: elenca ${f} che non esiste`);
 ok(`${elenco.size} file elencati`);
 

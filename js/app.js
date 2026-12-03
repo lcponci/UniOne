@@ -19,6 +19,7 @@ import * as riepilogo from './viste/riepilogo.js';
 import * as orario from './viste/orario.js';
 import * as impostazioni from './viste/impostazioni.js';
 import * as guida from './viste/guida.js';
+import * as benvenuto from './viste/benvenuto.js';
 
 const SEZIONI = [
   { id: 'oggi', nome: 'Oggi', href: '#/', icona: 'oggi' },
@@ -81,7 +82,7 @@ function aggiornaFascia() {
   const f = document.getElementById('fascia');
   if (dati.inProva()) {
     const o = dati.oggiProva();
-    f.innerHTML = `<div class="fascia-prova"><b>Dati di prova</b> · tutto è inventato, le modifiche restano su questo dispositivo${o ? ` · giorno simulato: ${esc(o.split('-').reverse().join('/'))}` : ''} · <a href="#/impostazioni">cambia</a></div>`;
+    f.innerHTML = `<div class="fascia-prova"><b>Dati di prova${dati.varianteProva() === 'vuoto' ? ' · archivio vuoto' : ''}</b> · solo per lo sviluppo, le modifiche restano su questo dispositivo${o ? ` · giorno simulato: ${esc(o.split('-').reverse().join('/'))}` : ''} · <a href="#/impostazioni">impostazioni</a> · <a href="${esc(location.pathname)}#/">esci</a></div>`;
   } else f.innerHTML = '';
 }
 
@@ -102,8 +103,11 @@ function mostra({ scorri = true } = {}) {
     if (!m) continue;
     document.querySelectorAll('[data-sez]').forEach(a => a.setAttribute('aria-current', a.dataset.sez === sez ? 'page' : 'false'));
     const y = window.scrollY;
+    // senza collegamento ai dati veri si vedono solo benvenuto, guida e impostazioni
+    const libera = vista === guida || vista === impostazioni;
+    const daMostrare = !dati.inProva() && !sincro.configurata() && !libera ? benvenuto : vista;
     try {
-      vista.vista(main, m.slice(1));
+      daMostrare.vista(main, m.slice(1));
     } catch (e) {
       console.error(e);
       main.innerHTML = `<div class="riquadro ko"><p><b>Questa pagina non si è aperta.</b> ${esc(e.message)}</p><p><a href="#/">Torna a Oggi</a></p></div>`;

@@ -20,7 +20,7 @@ const PAGINE = [
   ['Corsi', '#/corsi', 'La scheda di ogni corso: date, regole d\'esame, orario delle lezioni, strategie per le crocette, calcolatori, «Accettare un voto» e lo storico delle prove.'],
   ['Calendario', '#/calendario', 'Agenda, Mese, Settimana (solo lezioni) e La mia sessione (il ritmo degli esami scelti). Da qui si esporta su Google Calendar.'],
   ['Archivio', '#/archivio', 'Tutte le prove sostenute, anche non superate o rifiutate, divise per corso, con il grafico della classe.'],
-  ['Altro', null, 'Requisiti e scadenze (borsa DSU, tasse, propedeuticità: puoi ignorare voci o categorie), Riepilogo da stampare, Impostazioni e questa guida.'],
+  ['Altro', null, 'Requisiti e scadenze (borsa DSU, tasse, propedeuticità: puoi ignorare voci o categorie), Riepilogo da stampare, Impostazioni (collegamento ai dati, Google Calendar, i tuoi file) e questa guida.'],
 ];
 
 const ESEMPI = [
@@ -102,9 +102,9 @@ export function vista(main) {
       <ul>
         <li><b>Installare</b>: su iPhone o iPad apri il sito con Safari › Condividi › «Aggiungi alla schermata Home».</li>
         <li><b>Nuova icona</b>: se cambia, togli l'app dalla schermata Home e aggiungila di nuovo.</li>
-        <li><b>Collegare i dati veri</b>: Impostazioni › incolla il token di GitHub, una volta per dispositivo. Il token non va mai dato a nessuno, nemmeno a Claude.</li>
+        <li><b>Collegare i dati</b>: al primo avvio su ogni dispositivo l'app ti chiede il token di GitHub (le istruzioni per crearlo sono lì). Si cambia o si toglie in Impostazioni. Il token non va mai dato a nessuno, nemmeno a Claude.</li>
         <li><b>Senza rete</b>: l'app funziona lo stesso; le modifiche aspettano e partono quando torna la connessione.</li>
-        <li><b>Fascia a righe «Dati di prova»</b>: stai guardando dati inventati, che restano solo su quel dispositivo.</li>
+        <li><b>Archivio vuoto</b>: le pagine si riempiono man mano che i dati entrano; finché manca il piano di studi, Carriera e Oggi ti dicono da dove cominciare.</li>
       </ul>
     </section>
 

@@ -128,8 +128,8 @@ export function passaggi(lista, formatta = v => num(v)) {
 // Messaggio per il primo avvio con i dati veri: manca ancora il piano di studi.
 export function primoAvvio() {
   return `<div class="riquadro"><p><b>Non c'è ancora il piano di studi.</b> È il primo passo: da lì UniOne ricava esami, CFU, medie e requisiti.</p>
-  <p>Apri Claude Code nella cartella (o nel repository) dei dati, scrivi <b>/aggiorna</b> e incolla l'elenco degli esami dal tuo piano di studi o dal libretto di Gestione carriera: Claude ti mostra cosa ha capito e salva solo dopo la tua conferma.</p>
-  <p class="piccolo grigio">Vuoi prima vedere come funziona? In <a href="#/impostazioni">Impostazioni</a> puoi guardare i dati di prova.</p></div>`;
+  <p>Metti il piano di studi o il libretto di Gestione carriera (PDF, screenshot o testo copiato) nella cartella «UniOne input» su OneDrive e scrivi <b>/aggiorna input</b> a Claude Code, oppure scrivi <b>/aggiorna</b> e incolla l'elenco degli esami. Claude ti mostra cosa ha capito e salva solo dopo la tua conferma.</p>
+  <p class="piccolo grigio">Tutti i modi per far entrare i dati sono nella <a href="#/guida">Guida</a>.</p></div>`;
 }
 
 // Pulsanti «Copia»: ogni elemento con data-copia="testo" copia quel testo negli appunti.

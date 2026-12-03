@@ -1,4 +1,4 @@
-// Impostazioni: dati di prova o veri, salvataggio su GitHub, Google Calendar, tema, i tuoi file.
+// Impostazioni: collegamento ai dati veri, salvataggio su GitHub, Google Calendar, tema, i tuoi file.
 
 import { esc, dataMedia, notifica, conferma } from '../ui.js';
 import * as dati from '../dati.js';
@@ -6,6 +6,7 @@ import * as sincro from '../sincro.js';
 import * as gcal from '../calendario/gcal.js';
 import { creaZip, scarica } from '../zip.js';
 import { VERSIONE_APP } from '../versione.js';
+import { moduloCollega, istruzioniToken, attivaCollega } from './benvenuto.js';
 
 export function vista(main) {
   const prova = dati.inProva();
@@ -20,18 +21,16 @@ export function vista(main) {
   <section class="foglio">
     <h2>Quali dati usare</h2>
     ${prova ? `
-      <div class="riquadro att"><p><b>Stai usando i dati di prova</b>: corsi, voti e regole sono inventati. Le modifiche che fai restano solo su questo dispositivo.</p></div>
+      <div class="riquadro att"><p><b>Dati di prova${dati.varianteProva() === 'vuoto' ? ' (archivio vuoto)' : ''}</b>: servono solo per provare l'app durante lo sviluppo. Le modifiche restano su questo dispositivo; i tuoi dati veri non vengono toccati.</p></div>
       <div class="campi">
         <label class="campo">Giorno simulato (per provare avvisi e scadenze)<input type="date" id="oggi-prova" value="${esc(dati.oggiProva() || '')}"></label>
         <button class="btn secondario piccolo" type="button" id="oggi-vero">Torna a oggi</button>
       </div>
       <div class="azioni"><button class="btn secondario" type="button" id="azzera-prova">Ripristina i dati di prova originali</button>
         <span class="piccolo grigio">${dati.codaAttuale().length} modifiche fatte durante le prove.</span></div>
-      <h3>Passa ai tuoi dati veri</h3>
-      <p class="piccolo">I dati veri stanno nel tuo repository GitHub <b>privato</b> (es. <code>lcponci/UniOne-dati</code>). Serve un token «fine-grained» con il solo permesso <b>Contents: Read and write</b> su quel repository: resta su questo dispositivo.</p>
-      ${moduloCollega()}`
-    : `
-      <div class="riquadro ok"><p><b>Dati veri</b> dal repository <code>${esc(sincro.repository() || '—')}</code>.</p></div>
+      <div class="azioni"><button class="btn" type="button" id="esci-prova">Esci dalla prova e torna ai tuoi dati</button></div>`
+    : sincro.configurata() ? `
+      <div class="riquadro ok"><p><b>Dati veri</b> dal repository privato <code>${esc(sincro.repository())}</code>.</p></div>
       <table><tbody>
         <tr><td>Stato</td><td>${esc({ ok: 'salvato', attesa: 'modifiche da salvare', 'in-corso': 'salvataggio in corso', errore: 'errore', offline: 'offline', ferma: 'collegato' }[s.fase] || s.fase)}${s.errore ? ` — ${esc(s.errore)}` : ''}</td></tr>
         <tr><td>Ultimo salvataggio</td><td>${s.ultima ? esc(new Date(s.ultima).toLocaleString('it-IT')) : '—'}</td></tr>
@@ -39,11 +38,13 @@ export function vista(main) {
       </tbody></table>
       <div class="azioni">
         <button class="btn" type="button" id="salva-ora">Sincronizza ora</button>
-        ${sincro.indirizzoStorico() ? `<a class="btn secondario" href="${esc(sincro.indirizzoStorico())}" target="_blank" rel="noopener">Storico delle modifiche su GitHub</a>` : ''}
-        <button class="btn secondario" type="button" id="vai-prova">Guarda i dati di prova</button>
+        <a class="btn secondario" href="${esc(sincro.indirizzoStorico())}" target="_blank" rel="noopener">Storico delle modifiche su GitHub</a>
         <button class="btn secondario" type="button" id="scollega">Scollega questo dispositivo</button>
-      </div>
-      ${!sincro.configurata() ? moduloCollega() : ''}`}
+      </div>`
+    : `
+      <div class="riquadro att"><p><b>Questo dispositivo non è ancora collegato</b> ai tuoi dati. Incolla il token di GitHub: resta solo qui.</p></div>
+      ${moduloCollega()}
+      ${istruzioniToken()}`}
   </section>
 
   <section class="foglio">
@@ -86,22 +87,14 @@ export function vista(main) {
   main.querySelector('#azzera-prova')?.addEventListener('click', async () => {
     if (await conferma('Ripristinare i dati di prova?', '<p>Le modifiche fatte durante le prove su questo dispositivo vengono cancellate. I tuoi dati veri non vengono toccati.</p>', { si: 'Ripristina', pericolo: true })) { dati.azzeraProva(); notifica('Dati di prova ripristinati.'); }
   });
-  main.querySelector('#f-collega')?.addEventListener('submit', async e => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const msg = main.querySelector('#msg-collega');
-    msg.textContent = 'Collegamento…';
-    try { await sincro.collega(f.get('repo'), f.get('token')); notifica('Collegato: ora usi i tuoi dati veri.'); location.hash = '#/'; }
-    catch (err) { msg.textContent = err.message; }
-  });
+  attivaCollega(main);
+  main.querySelector('#esci-prova')?.addEventListener('click', () => dati.esciDallaProva());
   main.querySelector('#salva-ora')?.addEventListener('click', () => sincro.sincronizza());
-  main.querySelector('#vai-prova')?.addEventListener('click', async () => { await dati.cambiaModalita('prova'); });
   main.querySelector('#scollega')?.addEventListener('click', async () => {
-    if (await conferma('Scollegare questo dispositivo?', `<p>Il token viene tolto da questo dispositivo. I dati su GitHub restano intatti.${dati.codaAttuale().length ? ' <b>Attenzione: ci sono modifiche non ancora salvate</b>, andrebbero perse.' : ''}</p>`, { si: 'Scollega', pericolo: true })) {
-      sincro.scollega(); dati.dimenticaCopiaReale(); await dati.cambiaModalita('prova');
+    if (await conferma('Scollegare questo dispositivo?', `<p>Il token viene tolto da questo dispositivo, insieme alla copia dei dati che serve offline. I dati su GitHub restano intatti.${dati.codaAttuale().length ? ' <b>Attenzione: ci sono modifiche non ancora salvate</b>, andrebbero perse.' : ''}</p>`, { si: 'Scollega', pericolo: true })) {
+      sincro.scollega(); dati.dimenticaCopiaReale(); await dati.avvia(); location.hash = '#/';
     }
   });
-  main.querySelector('#torna-reale')?.addEventListener('click', async () => { await dati.cambiaModalita('reale'); sincro.sincronizza(); });
   main.querySelector('#f-gcal').addEventListener('submit', e => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -123,11 +116,3 @@ export function vista(main) {
   }));
 }
 
-function moduloCollega() {
-  return `<form class="campi" id="f-collega">
-    <label class="campo">Repository dei dati<input type="text" name="repo" placeholder="lcponci/UniOne-dati" required autocomplete="off" spellcheck="false"></label>
-    <label class="campo">Token<input type="password" name="token" required autocomplete="off"></label>
-    <div class="azioni"><button class="btn">Collega</button>${sincro.configurata() ? '<button class="btn secondario" type="button" id="torna-reale">Torna ai dati veri</button>' : ''}</div>
-    <p class="piccolo" id="msg-collega" role="status"></p>
-  </form>`;
-}
