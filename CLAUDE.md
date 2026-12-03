@@ -24,7 +24,8 @@ Dashboard universitaria personale. **Qui c'è solo il codice**: i dati veri stan
 - `schema.json` (in `esempio/` e in `../dati/`) descrive tabelle e colonne: devono restare uguali.
 - Calendario: «da esportare» (spunta temporanea, solo per Google Calendar/.ics, si azzera uscendo dal Calendario) ≠ «scelto» (salvato: «questo appello lo faccio»). Non confonderli.
 - Home senza medie (scelta dell'utente: stanno solo in Carriera). Carriera = solo voti finali; Archivio = tutte le prove, per corso, con i grafici della classe.
-- Orario delle lezioni: niente pagina a sé (`js/viste/orario.js` fornisce i pezzi): vista «Settimana» del Calendario (solo lezioni) e blocco «Orario» nella scheda del corso.
+- Orario delle lezioni: niente pagina a sé (`js/viste/orario.js` fornisce i pezzi): vista «Settimana» del Calendario (solo lezioni) e blocco «Orario» nella scheda del corso. `auto/orario.csv` ha due forme: con la colonna `data` (una riga per lezione, scaricata da Kairos con `dati/strumenti/orario-kairos.mjs`: settimane sfogliabili, recuperi in ambra, annullate barrate; nella scheda la settimana abituale dei corsi non finiti) oppure senza (settimana tipo, dati di prova).
+- Corso integrato senza scheda propria: la Panoramica mostra le schede dei moduli (con «Struttura delle prove» del modulo), sotto i blocchi del corso.
 - Calendario › Mese = griglia a blocchetti (pallini, festività, sessione); La mia sessione = solo «Il ritmo» (scelta dell'utente). Carriera › i tre anni: griglia a colonne da 1 CFU, proporzionale a ogni larghezza.
 - Guida (`js/viste/guida.js`): testo fisso; **aggiornarla** quando cambia il modo d'uso o d'ingresso dei dati (cartella «UniOne input» su OneDrive + `/aggiorna input`).
 - Icone: si rigenerano da `strumenti/icone.html` (disegno a 512 px ridotto alle altre misure; «maskable» più piccola per Android).

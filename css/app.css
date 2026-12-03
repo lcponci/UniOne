@@ -599,6 +599,18 @@ a.or-lezione:hover { border-color: var(--blu); }
 .or-lezione b { font-size: .82rem; color: var(--blu); }
 .or-lezione .or-aula { color: var(--grigio); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .or-lezione.tenue { opacity: .35; }
+.or-lezione.speciale { background: var(--ambra-chiaro); border-color: color-mix(in srgb, var(--ambra) 40%, transparent); border-left-color: var(--ambra); }
+.or-lezione.speciale b { color: var(--ambra); }
+.or-lezione .or-tipo { font-weight: 700; color: var(--ambra); font-size: .7rem; }
+.or-lezione.annullata { background: var(--foglio-2); border-style: dashed; border-left-color: var(--rosso); text-decoration: line-through; }
+.or-lezione.annullata b, .or-lezione.annullata .or-tipo { color: var(--rosso); }
+.or-testa span.or-oggi { color: var(--blu); }
+.or-giorno.or-oggi { background: var(--blu-chiaro); }
+
+/* schede dei moduli dentro la pagina di un corso integrato */
+.scheda-modulo { margin-top: 10px; }
+.scheda-modulo .sezione-titolo h2 { margin: 0; }
+.scheda-modulo .sezione-titolo h2 .occhiello { margin-left: 8px; }
 
 /* ================================================================ rotella del voto (come la sveglia) */
 .tabella-ruota td { vertical-align: middle; }

@@ -3,7 +3,7 @@
 // I dati di prova (esempio/, solo per lo sviluppo) non vengono copiati in anticipo.
 // Quando si cambia l'app, aumentare VERSIONE (lo controlla strumenti/controlla.mjs).
 
-const VERSIONE = 'unione-0.5.2';
+const VERSIONE = 'unione-0.6.0';
 const FILE_APP = [
   'css/app.css',
   'fonts/sans3.woff2',

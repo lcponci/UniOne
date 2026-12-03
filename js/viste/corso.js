@@ -7,7 +7,7 @@ import { markdown, intestazione, inline } from '../markdown.js';
 import { eseguiPassi, calcola, riempi } from '../espressioni.js';
 import { strategie } from './strategie.js';
 import { strumentoAccetta } from './strumento-accetta.js';
-import { lezioniDi, notaAggiornato } from './orario.js';
+import { lezioniDi, orarioCorso } from './orario.js';
 
 const LINGUETTE = [['panoramica', 'Panoramica'], ['strategie', 'Strategie'], ['calcolatori', 'Calcolatori'], ['accettare', 'Accettare un voto'], ['storico', 'Storico']];
 
@@ -89,41 +89,69 @@ function tessere(corpo) {
 
 const IN_BREVE = /^(in breve|da ricordare|le cose da ricordare)$/i;
 
-function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
-  const S = testo ? sezioni(testo) : [];
+// I pezzi di una scheda Markdown: testo iniziale, «In breve» a tessere, un blocco per ogni "## Titolo".
+// prefisso: tiene distinti gli indirizzi (#…) quando nella stessa pagina ci sono più schede (i moduli).
+function pezziScheda(testo, prefisso = '') {
+  const S = sezioni(testo);
   const breve = S.find(s => IN_BREVE.test(s.titolo));
   const intro = S.find(s => !s.titolo);
   const altre = S.filter(s => s.titolo && s !== breve);
+  const ancora = t => (prefisso ? prefisso + '-' : '') + slug(t);
+  return {
+    breveAncora: breve ? ancora('In breve') : null,
+    indice: altre.map(s => [ancora(s.titolo), s.titolo]),
+    intro: intro?.corpo ? `<div class="testo-md">${markdown(intro.corpo)}</div>` : '',
+    breve: breve ? `<section class="foglio" id="${ancora('In breve')}"><div class="testa"><h2>In breve</h2></div>${tessere(breve.corpo) || `<div class="testo-md">${markdown(breve.corpo)}</div>`}</section>` : '',
+    blocchi: altre.map(s => {
+      const lungo = s.corpo.length > 900 || /^\|/m.test(s.corpo);
+      return `<section class="foglio ${lungo ? 'largo' : ''}" id="${ancora(s.titolo)}"><div class="testa"><h2>${esc(s.titolo)}</h2></div><div class="testo-md">${markdown(s.corpo, { livelloBase: 2 })}</div></section>`;
+    }).join(''),
+  };
+}
+const fonteScheda = (meta, file) => `<p class="piccolo grigio">Scheda: fonte ${esc(meta.fonte || '—')}${meta.aggiornata_il ? ` · aggiornata il ${esc(meta.aggiornata_il)}` : ''} · file <code>${esc(file)}</code></p>`;
+
+function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
+  const propria = testo ? pezziScheda(testo) : null;
   // in un modulo valgono anche gli appelli del corso integrato (Gestione carriera li intesta al C.I.)
   const idsAppelli = ins.modulo_di ? [...ids, ins.modulo_di] : ids;
   const appelli = M.appelli().filter(a => idsAppelli.includes(a.insegnamento));
   const prossima = appelli.find(a => !a.passato && a.tipo !== 'tutorato');
   const integrato = esame?.id === id && esame.moduli.length;
   const lez = lezioniDi(ids);
+  // un corso integrato senza scheda propria mostra le schede dei suoi moduli
+  const moduliScheda = !testo && integrato ? esame.moduli.map(m => {
+    const r = M.insegnamento(m.id);
+    const t = r?.scheda ? dati.file(r.scheda) : null;
+    return t ? { m, r, t, meta: intestazione(t), regole: dati.json(r.regole) || {}, pezzi: pezziScheda(t, 'm-' + m.id) } : null;
+  }).filter(Boolean) : [];
+  const moduliSenza = moduliScheda.length ? esame.moduli.filter(m => !moduliScheda.some(x => x.m.id === m.id)) : [];
 
   const indice = [
     ['s-date', 'Date'],
-    ...(breve ? [['s-in-breve', 'In breve']] : []),
+    ...(propria?.breveAncora ? [['s-in-breve', 'In breve']] : []),
     ...(lez.length ? [['s-orario', 'Orario']] : []),
     ...(integrato ? [['s-moduli', 'Moduli']] : []),
     ...(regole.prove?.length ? [['s-prove', 'Struttura delle prove']] : []),
-    ...altre.map(s => [slug(s.titolo), s.titolo]),
+    ...(propria?.indice || []),
+    ...moduliScheda.map(x => ['m-' + x.m.id, x.m.nome]),
   ];
+  const blocchi = propria ? [propria.blocchi] : [];
 
-  const blocchi = altre.map(s => {
-    const lungo = s.corpo.length > 900 || /^\|/m.test(s.corpo);
-    return `<section class="foglio ${lungo ? 'largo' : ''}" id="${slug(s.titolo)}"><div class="testa"><h2>${esc(s.titolo)}</h2></div><div class="testo-md">${markdown(s.corpo, { livelloBase: 2 })}</div></section>`;
-  });
+  const schedeModuli = moduliScheda.map(x => `<div class="sezione scheda-modulo" id="m-${esc(x.m.id)}">
+      <div class="sezione-titolo"><h2>${esc(x.m.nome)} <span class="occhiello">scheda del modulo</span></h2><a href="#/corso/${esc(x.m.id)}">Pagina del modulo →</a></div>
+      ${x.pezzi.intro}${x.pezzi.breve}
+      <div class="blocchi">${x.regole.prove?.length ? `<section class="foglio">${struttura(x.regole, x.m.id)}</section>` : ''}${x.pezzi.blocchi}</div>
+      ${fonteScheda(x.meta, x.r.scheda)}
+    </div>`).join('');
 
   box.innerHTML = `
   ${indice.length > 1 ? `<nav class="indice" aria-label="Vai alla sezione">${indice.map(([a, n]) => `<a href="#${a}" data-salta="${a}">${esc(n)}</a>`).join('')}</nav>` : ''}
   ${prossima ? `<div class="evidenza">
       <span class="occhiello">Prossima prova · ${esc(quando(prossima.data))}</span>
-      <b class="grande">${esc(prossima.nome)}: ${esc(dataMedia(prossima.data))}${orario(prossima) ? ', ore ' + esc(orario(prossima)) : ''}${prossima.aula ? ', ' + esc(prossima.aula) : ''}</b>
+      <b class="grande">${esc(prossima.nome)}: ${esc(dataMedia(prossima.data))}${orario(prossima) ? ', ' + (prossima.ora_fine ? 'ore ' : '') + esc(orario(prossima)) : ''}${prossima.aula ? ', ' + esc(prossima.aula) : ''}</b>
       <span>${prossima.iscrizione ? etichetta(prossima.iscrizione.testo, prossima.iscrizione.tipo) : ''} ${prossima.iscrizione_dove ? `<span class="piccolo">Iscrizione su ${esc(prossima.iscrizione_dove)}${prossima.iscrizione_chiude ? `, entro il ${esc(dataBreve(prossima.iscrizione_chiude))}` : ''}.</span>` : ''}</span>
     </div>` : ''}
-  ${intro?.corpo ? `<div class="testo-md">${markdown(intro.corpo)}</div>` : ''}
-  ${breve ? `<section class="foglio" id="s-in-breve"><div class="testa"><h2>In breve</h2></div>${tessere(breve.corpo) || `<div class="testo-md">${markdown(breve.corpo)}</div>`}</section>` : ''}
+  ${propria ? propria.intro + propria.breve : ''}
 
   <div class="blocchi">
     ${appelli.length ? `<section class="foglio largo" id="s-date">${date(id, appelli)}</section>` : ''}
@@ -133,7 +161,9 @@ function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
     ${blocchi.join('')}
     ${appelli.length ? '' : `<section class="foglio" id="s-date">${date(id, appelli)}</section>`}
   </div>
-  ${testo ? `<p class="piccolo grigio">Scheda: fonte ${esc(meta.fonte || '—')}${meta.aggiornata_il ? ` · aggiornata il ${esc(meta.aggiornata_il)}` : ''} · file <code>${esc(ins.scheda)}</code></p>`
+  ${schedeModuli}
+  ${testo ? fonteScheda(meta, ins.scheda)
+    : moduliScheda.length ? (moduliSenza.length ? `<div class="riquadro"><p>${moduliSenza.map(m => `<b>${esc(m.nome)}</b>`).join(' e ')} non ${moduliSenza.length > 1 ? 'hanno' : 'ha'} ancora una scheda: quando inizia il corso, passa a Claude con <b>/aggiorna</b> quello che trovi.</p></div>` : '')
     : `<div class="riquadro"><p>Non c'è ancora una scheda per questo corso. Passa a Claude con <b>/aggiorna</b> quello che trovi (Moodle, syllabus, programma, libri, regole d'esame): lo riordina in blocchi come questi.</p></div>`}`;
 
   box.querySelectorAll('[data-salta]').forEach(a => a.addEventListener('click', e => {
@@ -158,15 +188,6 @@ function date(id, lista) {
     <tbody>${[...passati, ...futuri].map(riga).join('')}</tbody></table></div>
     ${futuri[0]?.iscrizione_dove ? `<p class="piccolo grigio" style="margin:0">Iscrizione su ${esc(futuri[0].iscrizione_dove)}. Le date possono cambiare: fa fede la fonte ufficiale.</p>` : ''}`
     : '<p class="vuoto">Nessuna data in calendario. Quando escono, aggiungile qui o passale a Claude.</p>'}`;
-}
-
-// Le lezioni del corso, giorno per giorno (dall'orario di Kairos).
-const ORDINE_GIORNI = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
-function orarioCorso(lez, conSigla) {
-  const L = [...lez].sort((a, b) => ORDINE_GIORNI.indexOf(a.giorno) - ORDINE_GIORNI.indexOf(b.giorno) || (a.ora_inizio < b.ora_inizio ? -1 : 1));
-  return `<div class="testa"><h2>Orario delle lezioni</h2><a href="#/calendario/settimana">Settimana →</a></div>
-    <table><tbody>${L.map(l => `<tr><td style="width:7em"><b>${esc(l.giorno.replace(/^\w/, c => c.toUpperCase()))}</b></td><td class="num" style="white-space:nowrap">${esc(l.ora_inizio)}–${esc(l.ora_fine || '')}</td><td>${esc(l.aula || '')}</td>${conSigla ? `<td><span class="sigla">${esc(l.sigla)}</span></td>` : ''}</tr>`).join('')}</tbody></table>
-    ${notaAggiornato()}`;
 }
 
 function moduli(esame, regole) {

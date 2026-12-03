@@ -17,7 +17,7 @@ const SEZIONI = [
 const PAGINE = [
   ['Oggi', '#/', 'Cosa fare adesso (iscrizioni, esiti da segnare, voti da decidere), i prossimi 30 giorni, il percorso diviso per anno e la tessera studente con i tasti Copia.'],
   ['Carriera', '#/carriera', 'Solo i voti finali: medie, i tre anni (ogni blocco è largo quanto i suoi CFU), il simulatore «e se…» e il voto di laurea con tutti i passaggi.'],
-  ['Corsi', '#/corsi', 'La scheda di ogni corso: date, regole d\'esame, orario delle lezioni, strategie per le crocette, calcolatori, «Accettare un voto» e lo storico delle prove.'],
+  ['Corsi', '#/corsi', 'La scheda di ogni corso (nei corsi integrati, le schede dei moduli): date, regole d\'esame, orario delle lezioni, strategie per le crocette, calcolatori, «Accettare un voto» e lo storico delle prove.'],
   ['Calendario', '#/calendario', 'Agenda, Mese, Settimana (solo lezioni) e La mia sessione (il ritmo degli esami scelti). Da qui si esporta su Google Calendar.'],
   ['Archivio', '#/archivio', 'Tutte le prove sostenute, anche non superate o rifiutate, divise per corso, con il grafico della classe.'],
   ['Altro', null, 'Requisiti e scadenze (borsa DSU, tasse, propedeuticità: puoi ignorare voci o categorie), Riepilogo da stampare, Impostazioni (collegamento ai dati, Google Calendar, i tuoi file) e questa guida.'],
@@ -29,6 +29,7 @@ const ESEMPI = [
   ['/aggiorna (e incolli l\'email del prof con le date degli appelli)', 'Aggiunge tutte le date insieme, con aula, orario e finestre d\'iscrizione.'],
   ['/aggiorna ecco gli esiti del parziale di Geometria (file allegato)', 'Salva i risultati della classe e scrive l\'analisi: com\'è andata e dove ti collochi.'],
   ['/aggiorna il bando DSU di quest\'anno (PDF)', 'Aggiorna CFU minimi e scadenze nella pagina Requisiti.'],
+  ['/aggiorna orario', 'Riscarica da Kairos le lezioni dell\'anno: aule, recuperi, il semestre che arriva.'],
   ['/aggiorna il syllabus di Elettronica', 'Compila la scheda del corso: esame, programma, libri, docenti.'],
 ];
 
@@ -67,7 +68,7 @@ export function vista(main) {
         <li><b>La cartella «UniOne input» su OneDrive</b> (in Scuola › Università). Ci butti dentro di tutto: PDF, foto, screenshot, Excel, email salvate, anche file .zip, senza rinominarli. Poi, sul PC, apri Claude Code nella cartella <code>UniOne\\dati</code> e scrivi <code>/aggiorna input</code>. Claude apre ogni file, ti dice cosa ha capito e dove metterebbe ogni dato, salva solo dopo il tuo ok, conserva gli originali utili e sposta i file letti in «già elaborati». Dal telefono: Condividi › OneDrive › UniOne input.</li>
         <li><b>Scrivere a Claude</b>: <code>/aggiorna</code> seguito da testo incollato o da un file allegato (email del prof, avviso Moodle, libretto, bando). Funziona anche dal telefono con Claude Code sul web, aprendo il repository <code>UniOne-dati</code>.</li>
         <li><b>Dall'app</b>, per le cose piccole: «Fatto, sono iscritto», «Segna l'esito», accetta o rifiuta un voto, «Aggiungi appelli» (anche incollando un elenco), «Scelgo questo appello», «ignora», «Modifica» sulla tessera. Si salva subito; per qualche secondo compare «Annulla».</li>
-        <li><b>In automatico</b>: l'orario delle lezioni da Kairos (in arrivo).</li>
+        <li><b>Da Kairos</b>: l'orario delle lezioni di tutto l'anno (1° e 2° semestre, recuperi compresi). Se cambia qualcosa (aule, recuperi, nuovo anno) scrivi <code>/aggiorna orario</code>: Claude lo riscarica e ti mostra le differenze.</li>
       </ol>
       <div class="riquadro"><p>Qualunque strada usi, i dati finiscono nello stesso posto. L'app li vede alla prossima sincronizzazione (all'apertura o con il tasto in Impostazioni).</p></div>
     </section>

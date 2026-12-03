@@ -3,14 +3,14 @@
 //  - «da esportare»: spunta TEMPORANEA per mandare appelli a Google Calendar o nel file .ics. Si azzera uscendo dal Calendario.
 //  - «scelto»: salvato nei dati, vuol dire «questo appello lo faccio». Lo vedono tutte le pagine (home, corso, sessione).
 
-import { esc, num, MESI, dataDa, iso, oggi, dataBreve, dataMedia, orario, quando, etichetta, si, notifica, finestra, giorniDa, numero, plurale } from '../ui.js';
+import { esc, num, MESI, dataDa, iso, oggi, piuGiorni, dataBreve, dataMedia, orario, quando, etichetta, si, notifica, finestra, giorniDa, numero, plurale } from '../ui.js';
 import * as M from '../modello.js';
 import * as dati from '../dati.js';
 import { descriviEvento } from '../calendario/eventi.js';
 import { scaricaIcs } from '../calendario/ics.js';
 import * as gcal from '../calendario/gcal.js';
 import { dialogoAppello } from '../azioni.js';
-import { lezioni, grigliaSettimana, nessunOrario, notaAggiornato } from './orario.js';
+import { lezioni, grigliaSettimana, nessunOrario, notaAggiornato, conDate, settimanaIniziale, lunediDi, diSettimana } from './orario.js';
 
 const st = {
   mese: null,
@@ -297,15 +297,39 @@ function ritmo(righe, STRETTO) {
 
 // Solo le lezioni, per vedere come si incastrano. Prove e tutorati restano nelle altre viste e su Google Calendar.
 function settimana(box) {
-  const L = lezioni();
-  if (!L.length) { box.innerHTML = nessunOrario; return; }
-  const corsi = [...new Map(L.map(l => [l.sigla, l])).values()];
+  const tutte = lezioni();
+  if (!tutte.length) { box.innerHTML = nessunOrario; return; }
   const min = h => { const [a, b] = String(h).split(':').map(Number); return a * 60 + (b || 0); };
-  const ore = L.reduce((s, l) => s + (min(l.ora_fine || l.ora_inizio) - min(l.ora_inizio)) / 60, 0);
-  box.innerHTML = `<section class="foglio"><div class="testa"><h2>La settimana tipo</h2><span class="occhiello">${L.length} lezioni · ${num(ore, 0)} ore</span></div>
-    ${grigliaSettimana(L)}
-    <div class="legenda">${corsi.map(l => `<span><b class="sigla">${esc(l.sigla)}</b> ${esc(l.nome)}</span>`).join('')}</div>
+  const conta = L => { const valide = L.filter(l => !l.annullata); return `${valide.length} lezioni · ${num(valide.reduce((s, l) => s + (min(l.ora_fine || l.ora_inizio) - min(l.ora_inizio)) / 60, 0), 0)} ore`; };
+  const legenda = L => `<div class="legenda">${[...new Map(L.map(l => [l.sigla, l])).values()].map(l => `<span><b class="sigla">${esc(l.sigla)}</b> ${esc(l.nome)}</span>`).join('')}</div>`;
+
+  // orario senza date (settimana tipo): una griglia sola
+  if (!conDate(tutte)) {
+    box.innerHTML = `<section class="foglio"><div class="testa"><h2>La settimana tipo</h2><span class="occhiello">${conta(tutte)}</span></div>
+      ${grigliaSettimana(tutte)}${legenda(tutte)}${notaAggiornato()}</section>`;
+    return;
+  }
+
+  // orario con le date (Kairos): una settimana vera, sfogliabile
+  const iniziale = settimanaIniziale(tutte);
+  if (!st.settimana) st.settimana = iniziale;
+  const lun = st.settimana, ven = piuGiorni(lun, 4), dom = piuGiorni(lun, 6);
+  const L = diSettimana(tutte, lun);
+  const prima = tutte.filter(l => l.data < lun).at(-1);
+  const dopo = tutte.find(l => l.data > dom);
+  const speciali = L.filter(l => l.speciale);
+  box.innerHTML = `<section class="foglio">
+    <div class="testa"><h2>Settimana dal ${esc(dataBreve(lun))} al ${esc(dataBreve(ven))}</h2><span class="occhiello">${L.length ? conta(L) : 'nessuna lezione'}</span></div>
+    <div class="azioni sans" role="group" aria-label="Sfoglia le settimane">
+      <button class="btn piccolo secondario" type="button" data-sett="${esc(piuGiorni(lun, -7))}" ${prima ? '' : 'disabled'}>‹ Settimana prima</button>
+      ${lun !== iniziale ? `<button class="btn piccolo secondario" type="button" data-sett="${esc(iniziale)}">${iniziale === lunediDi(oggi()) ? 'Questa settimana' : 'Prossime lezioni'}</button>` : ''}
+      <button class="btn piccolo secondario" type="button" data-sett="${esc(piuGiorni(lun, 7))}" ${dopo ? '' : 'disabled'}>Settimana dopo ›</button>
+    </div>
+    ${L.length ? grigliaSettimana(L, { lunedi: lun }) + legenda(L)
+      : `<p class="vuoto">Nessuna lezione in questa settimana.${dopo ? ` Le prossime sono nella settimana del <button class="link" type="button" data-sett="${esc(lunediDi(dopo.data))}">${esc(dataMedia(lunediDi(dopo.data)))}</button>.` : prima ? ' Le lezioni dell\'anno sono finite.' : ''}</p>`}
+    ${speciali.length ? `<p class="piccolo" style="margin:0"><b>Da notare:</b> ${speciali.map(l => `${esc(dataBreve(l.data))} ${esc(l.ora_inizio)}–${esc(l.ora_fine || '')} ${esc(l.sigla)}: ${esc(l.tipo.toLowerCase())}${l.aula ? ', ' + esc(l.aula) : ''}`).join(' · ')}.</p>` : ''}
     ${notaAggiornato()}</section>`;
+  box.querySelectorAll('[data-sett]').forEach(b => b.addEventListener('click', () => { st.settimana = b.dataset.sett; settimana(box); }));
 }
 
 let ridisegnaFn = null;
