@@ -1,6 +1,6 @@
 // Pagina di un corso: panoramica a blocchi (come la vecchia guida), strategie, calcolatori, accettare un voto, storico.
 
-import { esc, num, voto, votoBreve, dataMedia, dataBreve, orario, etichetta, passaggi, quando, si, numero, notifica, giorniDa } from '../ui.js';
+import { esc, num, voto, votoBreve, dataMedia, dataBreve, orario, luogo, etichetta, passaggi, quando, si, numero, notifica, giorniDa } from '../ui.js';
 import * as M from '../modello.js';
 import * as dati from '../dati.js';
 import { markdown, intestazione, inline } from '../markdown.js';
@@ -148,7 +148,7 @@ function panoramica(box, { id, ins, esame, regole, ids, testo, meta }) {
   ${indice.length > 1 ? `<nav class="indice" aria-label="Vai alla sezione">${indice.map(([a, n]) => `<a href="#${a}" data-salta="${a}">${esc(n)}</a>`).join('')}</nav>` : ''}
   ${prossima ? `<div class="evidenza">
       <span class="occhiello">Prossima prova · ${esc(quando(prossima.data))}</span>
-      <b class="grande">${esc(prossima.nome)}: ${esc(dataMedia(prossima.data))}${orario(prossima) ? ', ' + (prossima.ora_fine ? 'ore ' : '') + esc(orario(prossima)) : ''}${prossima.aula ? ', ' + esc(prossima.aula) : ''}</b>
+      <b class="grande">${esc(prossima.nome)}: ${esc(dataMedia(prossima.data))}${orario(prossima) ? ', ' + (prossima.ora_fine ? 'ore ' : '') + esc(orario(prossima)) : ''}${luogo(prossima) ? ', ' + esc(luogo(prossima)) : ''}</b>
       <span>${prossima.iscrizione ? etichetta(prossima.iscrizione.testo, prossima.iscrizione.tipo) : ''} ${prossima.iscrizione_dove ? `<span class="piccolo">Iscrizione su ${esc(prossima.iscrizione_dove)}${prossima.iscrizione_chiude ? `, entro il ${esc(dataBreve(prossima.iscrizione_chiude))}` : ''}.</span>` : ''}</span>
     </div>` : ''}
   ${propria ? propria.intro + propria.breve : ''}
@@ -179,7 +179,7 @@ function date(id, lista) {
     <td class="num" style="white-space:nowrap">${a.passato ? `<s>${esc(dataBreve(a.data))}</s>` : `<b>${esc(dataBreve(a.data))}</b>`}${a.insegnamento !== id ? ` <span class="sigla">${esc(M.siglaIns(a.insegnamento))}</span>` : ''}</td>
     <td>${esc(a.nome)}${a.tipo === 'tutorato' ? ' <span class="grigio piccolo">(tutorato)</span>' : ''}${a.stato === 'provvisorio' ? ' ' + etichetta('provvisoria', 'att') : ''}</td>
     <td class="num" style="white-space:nowrap">${esc(orario(a) || '')}</td>
-    <td>${esc(a.aula || '')}</td>
+    <td>${esc(luogo(a))}</td>
     <td>${!a.passato && a.iscrizione ? etichetta(a.iscrizione.testo, a.iscrizione.tipo) : ''}${si(a.scelto) && !a.passato ? ' ' + etichetta('scelto', 'blu') : ''}</td>
     <td class="dx" style="white-space:nowrap">${!a.passato && a.tipo !== 'tutorato' ? `<button class="link" type="button" data-azione="scelto" data-id="${esc(a.id)}" data-valore="${si(a.scelto) ? 'no' : 'sì'}">${si(a.scelto) ? 'togli' : 'scelgo'}</button> · <button class="link" type="button" data-azione="iscritto" data-id="${esc(a.id)}" data-valore="${si(a.iscritto) ? 'no' : 'sì'}">${si(a.iscritto) ? 'non iscritto' : 'iscritto'}</button> · ` : ''}<button class="link" type="button" data-azione="appello" data-id="${esc(a.id)}">modifica</button></td>
   </tr>`;

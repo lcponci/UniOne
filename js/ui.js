@@ -49,6 +49,8 @@ export function orario(a) {
   if (!a.ora_inizio) return '';
   return a.ora_fine ? `${a.ora_inizio}–${a.ora_fine}` : `ore ${a.ora_inizio}`;
 }
+// dove si svolge una prova: aula ed edificio (es. «Aula S12, S. Marta (sottosuolo)»)
+export const luogo = a => [a.aula, a.sede].filter(Boolean).join(', ');
 // anno accademico di una data (da settembre)
 export function annoAccademico(s) { const d = dataDa(s); const a = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; return `${a}/${String((a + 1) % 100).padStart(2, '0')}`; }
 

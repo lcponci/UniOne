@@ -1,7 +1,7 @@
 // Pagina "Oggi": il cruscotto. Percorso per anno, tessera studente, cose da fare, prossimi 30 giorni,
 // corsi dell'anno, requisiti e scadenze (senza quelli ignorati). Niente medie: stanno in Carriera.
 
-import { esc, dataLunga, dataBreve, quando, orario, etichetta, oggi, si, primoAvvio, giorniDa } from '../ui.js';
+import { esc, dataLunga, dataBreve, quando, orario, luogo, etichetta, oggi, si, primoAvvio, giorniDa } from '../ui.js';
 import * as M from '../modello.js';
 import * as dati from '../dati.js';
 import { schedaCorso } from './corsi.js';
@@ -44,7 +44,7 @@ export function vista(main) {
           <div class="data"><b>${esc(a.data.slice(8).replace(/^0/, ''))}</b><small>${esc(dataBreve(a.data).split(' ')[0] + ' ' + dataBreve(a.data).split(' ')[2])}</small></div>
           <div class="info">
             <span class="t"><span class="sigla">${esc(M.siglaIns(a.insegnamento))}</span> ${esc(a.nome)}</span>
-            <span class="m">${esc([quando(a.data), orario(a), a.aula].filter(Boolean).join(' · '))}</span>
+            <span class="m">${esc([quando(a.data), orario(a), luogo(a)].filter(Boolean).join(' · '))}</span>
             <span class="azioni">${a.iscrizione ? etichetta(a.iscrizione.testo, a.iscrizione.tipo) : ''}${si(a.scelto) ? etichetta('scelto', 'blu') : ''}</span>
           </div>
         </div>`).join('')}</div>` : `<p class="vuoto">Nessuna prova o tutorato nei prossimi ${GIORNI_AGENDA} giorni.</p>`}
